@@ -14,6 +14,8 @@
     --good: #0aac23; --good-ink: #08801a; --bad: #dc3c3d; --bad-ink: #c22f30;
     --bad-tint: rgba(220, 60, 61, 0.08); --good-tint: rgba(10, 172, 35, 0.08);
     --buy: #6a4ce2; --buy-tint: rgba(106, 76, 226, 0.08);
+    --shout: #e00000;
+    --spend: #257de0; --spend-ink: #1b64be;
     --input-bg: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
@@ -24,6 +26,8 @@
       --good-ink: #2fc447; --bad-ink: #f06a6b;
       --bad-tint: rgba(220, 60, 61, 0.16); --good-tint: rgba(10, 172, 35, 0.14);
       --buy: #9887ef; --buy-tint: rgba(152, 135, 239, 0.14);
+      --shout: #ff4747;
+      --spend: #338ced; --spend-ink: #6aabf1;
       --input-bg: #111111;
     }
   }
@@ -34,6 +38,8 @@
     --good-ink: #2fc447; --bad-ink: #f06a6b;
     --bad-tint: rgba(220, 60, 61, 0.16); --good-tint: rgba(10, 172, 35, 0.14);
     --buy: #9887ef; --buy-tint: rgba(152, 135, 239, 0.14);
+    --shout: #ff4747;
+    --spend: #338ced; --spend-ink: #6aabf1;
     --input-bg: #111111;
   }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -166,6 +172,24 @@
   .legend .bandsw { width: 14px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
   .band-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; color: var(--ink); cursor: pointer; }
   .band-toggle input { width: 18px; height: 18px; margin: 3px; accent-color: var(--accent); }
+  .chart-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 6px; }
+  .chart-opts .band-toggle { margin: 0; }
+  .life-age { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--ink-2); }
+  .life-age[hidden] { display: none; }
+  .life-age input { width: 70px; padding: 5px 8px; font-size: 14px; }
+  .dz { margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--spend) 45%, transparent); background: color-mix(in srgb, var(--spend) 7%, transparent); }
+  .dz[hidden] { display: none; }
+  .dz h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--spend-ink); }
+  .dz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 700px) { .dz-grid { grid-template-columns: minmax(0, 1fr); } }
+  .dz .k { font-size: 12px; color: var(--ink-2); }
+  .dz .v { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .dz .s { font-size: 12px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .dz-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+  #chart .bar.spend { fill: var(--spend); }
+  tr.spend { background: color-mix(in srgb, var(--spend) 7%, transparent); }
+  tr.spend td.bal { color: var(--spend-ink); font-weight: 600; }
+  .badge.spend { color: var(--spend-ink); background: color-mix(in srgb, var(--spend) 12%, transparent); }
   .band-note { font-size: 13px; color: var(--ink-2); margin-top: 8px; line-height: 1.45; }
   .legend .pill.offp { border-color: var(--ink-2); border-style: dashed; }
   .drag-hint { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
@@ -242,6 +266,11 @@
   .site-foot { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.55; color: var(--ink-2); }
   .site-foot h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
   .site-foot p { margin: 0 0 16px; max-width: 900px; }
+  .big-disclaimer { margin: 28px 0 0; padding: 20px 22px; border: 3px solid var(--shout); border-radius: 12px; background: color-mix(in srgb, var(--shout) 7%, transparent); }
+  .big-disclaimer p { margin: 0 0 12px; max-width: 900px; font-size: 15px; color: var(--ink); }
+  .big-disclaimer p:last-child { margin-bottom: 0; }
+  .big-disclaimer .shout-2 { font-size: clamp(17px, 1.9vw, 22px); line-height: 1.25; font-weight: 800; color: var(--shout); padding: 8px 0; border-top: 2px solid color-mix(in srgb, var(--shout) 40%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--shout) 40%, transparent); }
+  .big-disclaimer .shout { font-size: clamp(20px, 2.6vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: .01em; color: var(--shout); text-transform: uppercase; }
   .site-foot .copyright { margin: 24px 0 0; font-size: 12px; }
   .head-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 520px; }
   .privacy { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-2); text-align: right; }
@@ -422,13 +451,27 @@
             <span id="lgBuy"><i class="pill"></i>Purchase</span>
             <span id="lgOff"><i class="pill offp"></i>Turned off</span>
             <span id="lgBand"><i class="bandsw"></i>Strong to weak market</span>
+            <span id="lgSpend"><i style="background:var(--spend)"></i>Spending it down</span>
           </div>
         </div>
-        <label class="band-toggle"><input type="checkbox" id="showBand"> Show strong / weak markets</label>
+        <div class="chart-opts">
+          <label class="band-toggle"><input type="checkbox" id="showBand"> Show strong / weak markets</label>
+          <label class="band-toggle"><input type="checkbox" id="dieZero"> Die with $0</label>
+          <label class="life-age" id="lifeWrap" hidden>plan to live to <input type="number" id="lifeAge" min="1" max="120" step="1" value="90" aria-label="Age you plan to live to"></label>
+        </div>
         <div class="chart-note" id="chartNote"></div>
         <div class="drag-hint" id="dragHint">Drag a purchase's tag or dot along the timeline to move it. Double-click a tag to edit its name or price. Use a tag's checkbox to turn it on or off.</div>
         <div id="chart"><div class="tip" id="tip"></div></div>
         <div class="band-note" id="bandNote" hidden></div>
+        <div class="dz" id="dzPanel" hidden>
+          <h3>Die with $0</h3>
+          <div class="dz-grid">
+            <div><div class="k" id="dzSpendK">Spend each year</div><div class="v" id="dzSpend">–</div><div class="s" id="dzSpendS"></div></div>
+            <div><div class="k" id="dzRetireK">Or retire early</div><div class="v" id="dzRetire">–</div><div class="s" id="dzRetireS"></div></div>
+            <div><div class="k">What purchases cost you here</div><div class="v" id="dzCost">–</div><div class="s" id="dzCostS"></div></div>
+          </div>
+          <p class="dz-note" id="dzNote"></p>
+        </div>
       </div>
 
       <div class="card">
@@ -446,9 +489,16 @@
 
   <footer class="site-foot">
     <h2>How the math works</h2>
-    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
+    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. "Die with $0" spends your balance down in equal monthly amounts so it reaches exactly $0 at the age you pick, assuming the same steady return; "stop working at" is the earliest age your balance could cover your goal's 4% income until then, plus any purchases still to come. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
     <h2>Use it offline</h2>
     <p>If you'd like to use this page offline, just save it (Ctrl+S, or Cmd+S on a Mac) and open the saved HTML file in your favorite browser. Your numbers are kept separately for the saved copy.</p>
+    <section class="big-disclaimer" aria-label="Disclaimer">
+      <p class="shout">DO NOT USE THIS TOOL TO ACTUALLY PLAN YOUR RETIREMENT. THERE ARE MANY BETTER FREE OPTIONS ELSEWHERE.</p>
+      <p class="shout-2">NOT FINANCIAL ADVICE. FOR EDUCATIONAL PURPOSES ONLY.</p>
+      <p>Nothing on this site is financial, investment, tax or legal advice, and it isn't a recommendation to buy, sell or do anything with your money. Talk to a qualified financial professional before making decisions about your finances.</p>
+      <p>This toy does not take into account many important factors such as inflation, yearly raises, variable rates, sequence of returns risk, taxes, fees, employer matching, Social Security, and many other complicating factors. The only thing that this site exists to do is to show the incredible impact of compounding returns, and how much a $10,000 purchase early on in your life really costs you.</p>
+      <p>If you have only one take away from this website, make it this: <b>delay and minimize every expense as much as you possibly can.</b> The impact of a few years wait on a large expense is very powerful.</p>
+    </section>
     <p class="copyright">Copyright © 2026 CrowTechIndustries lololol</p>
   </footer>
 </div>
@@ -456,7 +506,7 @@
 <script>
 {
   const $ = id => document.getElementById(id);
-  const ids = ["goal", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "payPct"];
+  const ids = ["goal", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "payPct", "lifeAge"];
   let payShare = 1, goalNow = Infinity;
   const exampleInputs = Object.fromEntries(ids.map(i => [i, $(i).value]));
 
@@ -933,6 +983,7 @@
       const all = simulate(P, annual, r, cap, longBuckets.concat(Array.from({ length: Math.max(0, cap - longBuckets.length) }, () => [])), showYears);
       const done = all.findIndex((x, i) => i >= showYears && x.owed <= 0.5);
       shown = all.slice(0, done >= 0 ? done + 1 : cap);
+      shown.flows = all.flows.slice(0, shown.length * 12);
       baseShown = simulate(P, annual, r, shown.length, debtOnly(shown.length));
       payoff = { owedAtGoal: lastShown.owed, startAge: age + showYears, endAge: done >= 0 ? age + done + 1 : null, left: shown[shown.length - 1].end };
     }
@@ -949,10 +1000,53 @@
         : "You don't reach your goal by " + targetAge + ", or even by 100 at this pace. The chart runs to age " + (age + showYears) + ".";
     } else { note.style.visibility = "hidden"; note.textContent = "On track"; }
 
+    // ---------- die with $0: spend the balance down to exactly $0 at the age you pick ----------
+    let dz = null;
+    const dzOn = $("dieZero").checked;
+    $("lifeWrap").hidden = !dzOn;
+    if (dzOn) {
+      const la = Math.round(num("lifeAge")), lifeAge = la >= 1 && la <= 120 ? la : 90;
+      const mr = Math.pow(1 + r, 1 / 12) - 1;
+      const pmtFor = (B, months) => months <= 0 ? 0 : mr === 0 ? B / months : B * mr / (1 - Math.pow(1 + mr, -months));
+      const pvFor = (perMonth, months) => months <= 0 ? 0 : mr === 0 ? perMonth * months : perMonth * (1 - Math.pow(1 + mr, -months)) / mr;
+      const S = shown.length, startAge = age + S, nYears = lifeAge - startAge;
+      const B = shown[S - 1].end;
+      dz = { lifeAge, startAge, nYears, from: S };
+      if (nYears > 0 && B > 0 && shown[S - 1].owed <= 0.5) {
+        const pmt = pmtFor(B, nYears * 12);
+        dz.spend = pmt * 12;
+        const flows = shown.flows ? shown.flows.slice(0, S * 12) : [];
+        let bal = B; const add = [];
+        for (let yy = 0; yy < nYears; yy++) {
+          const st = bal;
+          for (let k = 0; k < 12; k++) { bal = bal * (1 + mr) - pmt; flows.push(-pmt); }
+          add.push({ start: st, newBuys: 0, hit: 0, interest: 0, add: 0, withdraw: pmt * 12, spend: true, growth: bal - st + pmt * 12, end: Math.max(0, bal), owed: 0 });
+        }
+        shown = shown.concat(add); shown.flows = flows;
+        // the same spend-down without purchases, for comparison
+        const bB = baseShown.length >= S ? baseShown[S - 1].end : null;
+        dz.spendBase = bB != null ? pmtFor(bB, nYears * 12) * 12 : null;
+      }
+      // earliest age you could stop saving and still spend the goal's 4% income until lifeAge
+      const want = goal * 0.04 / 12;
+      const long = simulate(P, annual, r, Math.max(1, Math.min(capYears, lifeAge - age)), longBuckets);
+      const flat = longBuckets.flat();
+      const laterCost = i => flat.reduce((t, q) => q.mi >= 12 * (i + 1) ? t + q.amount * Math.pow(1 + mr, -(q.mi - 12 * (i + 1))) : t, 0);   // purchases still to come after you stop
+      const ei = long.findIndex((x, i) => x.owed <= 0.5 && x.end >= pvFor(want, (lifeAge - (age + i + 1)) * 12) + laterCost(i));
+      dz.retireAge = ei >= 0 ? age + ei + 1 : null;
+    }
+
     // table
     $("tbody").innerHTML = shown.map((row, i) => {
       const a = age + i + 1, below = row.end < goal, end = addYears(TODAY, i + 1), last = i === years - 1, past = i >= years, hitRow = i === showYears - 1 && i >= years - (gap <= 0 ? 0 : 0) && !below && (past || payoff);
       const what = (i < years && names[i].length ? names[i].map(esc).join(", ") : (row.hit > 0 ? "carried over" : "")) + (row.interest > 0.5 ? (row.hit > 0 || (names[i] || []).length ? " · " : "") + "incl. " + fmt(row.interest) + " interest" : "");
+      if (row.spend) return `<tr class="spend past">
+        <th scope="row" style="font-weight:inherit">${a}<span class="d">${fmtMY(end)} · spending</span></th>
+        <td><span class="badge spend">Spending it down</span></td>
+        <td>${fmt(row.start)}</td><td>–</td>
+        <td>$0<span class="d">spent ${fmt(row.withdraw)}</span></td><td>${fmt(row.growth)}</td>
+        <td class="bal">${fmt(row.end)}</td><td>–</td>
+        <td>${Math.round(row.end / goal * 100)}%</td></tr>`;
       return `<tr class="${below ? "below" : "above"}${last ? " target" : ""}${past ? " past" : ""}">
         <th scope="row" style="font-weight:inherit">${a}${last ? '<span aria-hidden="true"> ★</span><span class="sr-only"> (target age)</span>' : ""}${hitRow ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (goal reached)</span>' : ""}<span class="d">${fmtMY(end)}${row.retired ? " · paying off" : past ? " · after target" : ""}</span></th>
         <td><span class="badge ${below ? "below" : "above"}"><span aria-hidden="true">${below ? "▼" : "✓"} </span>${below ? "Below goal" : "At goal"}</span></td>
@@ -968,16 +1062,47 @@
     if ($("showBand").checked) {
       band = marketBand(P, r, shown.flows, shown.length);
       const ti = Math.min(years, shown.length) - 1;
-      const reach = arr => { const i = arr.findIndex(v => v >= goal); return i < 0 ? null : age + i + 1; };
+      const saveYears = dz && dz.spend ? dz.from : shown.length;
+      const reach = arr => { const i = arr.slice(0, saveYears).findIndex(v => v >= goal); return i < 0 ? null : age + i + 1; };
       const rl = reach(band.lo), rh = reach(band.hi);
       bn.hidden = false;
-      bn.textContent = "Weak market (1-in-10 bad luck): " + fmt(band.lo[ti]) + " at " + (age + ti + 1) + (rl ? ", goal reached at age " + rl : ", goal not reached by age " + (age + shown.length)) +
+      bn.textContent = "Weak market (1-in-10 bad luck): " + fmt(band.lo[ti]) + " at " + (age + ti + 1) + (rl ? ", goal reached at age " + rl : ", goal not reached by age " + (age + saveYears)) +
         ". Strong market (1-in-10 good luck): " + fmt(band.hi[ti]) + (rh ? ", goal reached at age " + rh : "") + ". Based on 500 simulated markets with typical yearly ups and downs of about 15%.";
     } else bn.hidden = true;
     $("lgBand").style.display = band ? "" : "none";
+    $("lgSpend").style.display = dz && dz.spend ? "" : "none";
+    const dzp = $("dzPanel");
+    dzp.hidden = !dz;
+    if (dz) {
+      const fy = n => n + " year" + (n === 1 ? "" : "s");
+      if (dz.spend) {
+        $("dzSpendK").textContent = "Spend each year from " + dz.startAge + " to " + dz.lifeAge;
+        $("dzSpend").textContent = fmt(dz.spend);
+        $("dzSpendS").textContent = "≈ " + fmt(dz.spend / 12) + " a month, vs " + fmt(shown[dz.from - 1].end * 0.04) + " with the 4% rule";
+      } else {
+        $("dzSpendK").textContent = "Spend each year";
+        $("dzSpend").textContent = "–";
+        $("dzSpendS").textContent = dz.nYears <= 0 ? "You don't reach your goal before " + dz.lifeAge + ", so there's nothing to spend down." : "Purchases are still being paid off when the money runs out.";
+      }
+      $("dzRetireK").textContent = "Or stop working at";
+      if (dz.retireAge != null) {
+        $("dzRetire").textContent = "Age " + dz.retireAge;
+        $("dzRetireS").textContent = "and still spend " + fmt(goal * 0.04) + "/yr (your goal's 4% income) until " + dz.lifeAge + (spent > 0 ? ", plus pay for the purchases still to come" : "") + (dz.retireAge < targetAge ? ": " + fy(targetAge - dz.retireAge) + " earlier than " + targetAge : dz.retireAge > targetAge ? ": " + fy(dz.retireAge - targetAge) + " later than " + targetAge : "");
+      } else { $("dzRetire").textContent = "Never"; $("dzRetireS").textContent = "Your savings can't cover " + fmt(goal * 0.04) + "/yr until " + dz.lifeAge + "."; }
+      if (dz.spend && dz.spendBase != null && spent > 0) {
+        $("dzCost").textContent = "−" + fmt(Math.max(0, dz.spendBase - dz.spend)) + "/yr";
+        $("dzCostS").textContent = "less to spend every year of retirement than without your purchases (" + fmt(dz.spendBase) + "/yr)";
+      } else { $("dzCost").textContent = "–"; $("dzCostS").textContent = spent > 0 ? "" : "No purchases counted."; }
+      let nt = "This spends your balance down to exactly $0 at " + dz.lifeAge + ", assuming the same steady return. If you live longer, there's nothing left.";
+      if (band && dz.spend) {
+        const runOut = band.lo.findIndex((v, i) => i >= dz.from && v <= 0);
+        nt += runOut >= 0 ? " In a weak market (1-in-10 bad luck) the money runs out at age " + (age + runOut + 1) + "." : " Even in a weak market (1-in-10 bad luck) it lasts to " + dz.lifeAge + ".";
+      } else if (dz.spend) nt += " Turn on strong / weak markets to see how a bad stretch could run it out early.";
+      $("dzNote").textContent = nt;
+    }
     if (window.__checkTableFits) window.__checkTableFits();
     $("tCaption").textContent = "Year-by-year growth from age " + (age + 1) + " to " + (age + shown.length) + ". Your target age is " + targetAge + ".";
-    ctx = { band, payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
+    ctx = { band, spendFrom: dz && dz.spend ? dz.from : null, payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : "") + (dz && dz.spend ? " Die with $0: spend " + fmt(dz.spend) + " a year from " + dz.startAge + " to " + dz.lifeAge + "." : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
     $("lgGhost").style.display = spent > 0 ? "" : "none";
     $("lgBuy").style.display = purchases.some(p => p.on !== false) ? "" : "none";
     $("lgOff").style.display = purchases.some(p => p.on === false) ? "" : "none";
@@ -1071,7 +1196,9 @@
     const H = barsH + m.t + m.b;
     const ih = barsH;
     // keep the scale steady while dragging so bars don't jump
-    const yNew = niceMax(Math.max(goal * 1.1, ...rows.map(d => d.end), ...(showGhost ? base.map(d => d.end) : [0]), ...(ctx.band ? ctx.band.hi : [0])));
+    // the strong-market line can run far above everything else; cap the scale at 2x the main picture and clip it
+    const mainTop = Math.max(goal * 1.1, ...rows.map(d => d.end), ...(showGhost ? base.map(d => d.end) : [0]));
+    const yNew = niceMax(ctx.band ? Math.min(Math.max(...ctx.band.hi), mainTop * 2) : mainTop);
     const yMax = dragging && yCache ? Math.max(yCache, yNew) : yNew;
     if (!dragging) yCache = yMax;
     const y = v => m.t + ih - (v / yMax) * ih;
@@ -1089,7 +1216,7 @@
     rows.forEach((d, i) => {
       const x = m.l + i * step + gap / 2, top = y(d.end), h = Math.max(0, baseY - top);
       const rad = Math.min(4, bw / 2, h);
-      s += `<path d="M${x},${baseY} V${top + rad} Q${x},${top} ${x + rad},${top} H${x + bw - rad} Q${x + bw},${top} ${x + bw},${top + rad} V${baseY} Z" data-i="${i}" class="bar ${d.end < goal ? "bad" : "good"}"/>`;
+      s += `<path d="M${x},${baseY} V${top + rad} Q${x},${top} ${x + rad},${top} H${x + bw - rad} Q${x + bw},${top} ${x + bw},${top + rad} V${baseY} Z" data-i="${i}" class="bar ${d.spend ? "spend" : d.end < goal ? "bad" : "good"}"/>`;
       if ((n - 1 - i) % every === 0) {   // count back from the last year so spacing stays even
         const cx = x + bw / 2, ly = baseY + laneH + 16;
         s += `<text x="${cx}" y="${ly}" text-anchor="middle">${age + i + 1}</text>`;
@@ -1099,18 +1226,27 @@
     if (ctx.band) {
       const cx = i => (m.l + i * step + step / 2).toFixed(1);
       const top = ctx.band.hi.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`), bot = ctx.band.lo.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`);
+      s += `<clipPath id="plotClip"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath><g clip-path="url(#plotClip)">`;
       s += `<polygon points="${top.concat(bot.reverse()).join(" ")}" fill="var(--accent)" opacity=".14" pointer-events="none"/>`;
       s += `<polyline points="${top.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
       s += `<polyline points="${ctx.band.lo.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
+      s += `</g>`;
     }
     if (showGhost) {
-      const pts = base.map((d, i) => `${(m.l + i * step + step / 2).toFixed(1)},${y(d.end).toFixed(1)}`).join(" ");
+      const pts = base.slice(0, ctx.spendFrom ?? base.length).map((d, i) => `${(m.l + i * step + step / 2).toFixed(1)},${y(d.end).toFixed(1)}`).join(" ");
       s += `<polyline points="${pts}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     }
     const gy = y(goal);
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
     s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${fmtShort(goal).length * 7 + 40}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
     s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600" pointer-events="none">Goal ${fmtShort(goal)}</text>`;
+    if (ctx.spendFrom != null) {
+      const sx = m.l + ctx.spendFrom * step;
+      s += `<line x1="${sx}" x2="${sx}" y1="${m.t}" y2="${baseY}" stroke="var(--spend)" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>`;
+      const lbl = "Spending it down", lw = lbl.length * 6.3 + 12, lx = Math.min(W - m.r - lw, sx + 6);
+      s += `<rect x="${lx}" y="${m.t + 42}" width="${lw}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
+      s += `<text x="${lx + 6}" y="${m.t + 54}" style="fill:var(--spend-ink);font-weight:600" pointer-events="none">${lbl}</text>`;
+    }
     if (ctx.payoffFrom != null) {
       const px0 = m.l + ctx.payoffFrom * step;
       s += `<rect x="${px0}" y="${m.t}" width="${W - m.r - px0}" height="${ih}" fill="var(--buy)" opacity=".07" pointer-events="none"/>`;
@@ -1174,12 +1310,12 @@
       const rect = svg.getBoundingClientRect(), sc = scaleOf();
       const d = rows[i], below = d.end < goal;
       hb.setAttribute("x", m.l + i * step); hb.setAttribute("opacity", 0.06);
-      tip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Age ${age + i + 1} · ${fmtMY(addYears(TODAY, i + 1))}${i >= years ? " · after target" : ""} · <span style="color:${below ? "var(--bad-ink)" : "var(--good-ink)"}">${below ? "▼ Below goal" : "✓ At goal"}</span></div>
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Age ${age + i + 1} · ${fmtMY(addYears(TODAY, i + 1))}${i >= years ? " · after target" : ""} · ${d.spend ? '<span style="color:var(--spend-ink)">Spending it down</span>' : `<span style="color:${below ? "var(--bad-ink)" : "var(--good-ink)"}">${below ? "▼ Below goal" : "✓ At goal"}</span>`}</div>
         <div class="row"><span>End balance</span><span>${fmt(d.end)}</span></div>
-        ${showGhost ? `<div class="row"><span>Without purchases</span><span>${fmt(base[i].end)}</span></div>` : ""}
+        ${showGhost && base[i] && !d.spend ? `<div class="row"><span>Without purchases</span><span>${fmt(base[i].end)}</span></div>` : ""}
         ${ctx.band ? `<div class="row"><span>Strong market</span><span>${fmt(ctx.band.hi[i])}</span></div><div class="row"><span>Weak market</span><span>${fmt(ctx.band.lo[i])}</span></div>` : ""}
         ${d.hit > 0 ? `<div class="row"><span>Lost to purchases</span><span>−${fmt(d.hit)}</span></div>` : ""}
-        ${d.retired ? `<div class="row"><span>Withdrew for purchases</span><span>${fmt(d.withdraw)}</span></div>` : `<div class="row"><span>You added</span><span>${fmt(d.add)}</span></div>`}
+        ${d.spend ? `<div class="row"><span>Spent this year</span><span>${fmt(d.withdraw)}</span></div>` : d.retired ? `<div class="row"><span>Withdrew for purchases</span><span>${fmt(d.withdraw)}</span></div>` : `<div class="row"><span>You added</span><span>${fmt(d.add)}</span></div>`}
         <div class="row"><span>Growth</span><span>${fmt(d.growth)}</span></div>
         <div class="row"><span>4% income</span><span>${fmt(d.end * 0.04)}/yr</span></div>
         <div class="row"><span>% of goal</span><span>${Math.round(d.end / goal * 100)}%</span></div>`;
@@ -1440,6 +1576,18 @@
   }
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#chart")) $("tip").style.opacity = 0; }, true);
 
+  // ---------- phones: Return/Done closes the keyboard (there's no form to submit) ----------
+  const markDone = () => document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([enterkeyhint])").forEach(el => el.setAttribute("enterkeyhint", "done"));
+  new MutationObserver(markDone).observe(document.body, { childList: true, subtree: true });
+  markDone();
+  document.addEventListener("keydown", e => {
+    const el = e.target;
+    if (e.key !== "Enter" || !el || el.tagName !== "INPUT" || /^(checkbox|radio|button|submit)$/.test(el.type)) return;
+    if (el.closest(".tag-edit")) return;   // the chart editor saves on Enter itself
+    e.preventDefault();
+    el.blur();
+  });
+
   // ---------- two-click confirm buttons: Open example, Clear everything ----------
   const confirmers = [];
   function twoClick(btnId, cancelId, hintId, label, action) {
@@ -1488,7 +1636,7 @@
     try { const h = +localStorage.getItem(KEY); if (h >= MIN) setH(h); } catch (e) {}
     const saveH = () => { try { localStorage.setItem(KEY, String(Math.round(tw.offsetHeight))); } catch (e) {} };
     const fitAll = () => { setH(null); try { localStorage.removeItem(KEY); } catch (e) {} announce("Table shows every row.", true); };
-    grip.addEventListener("dblclick", fitAll);
+    let lastTap = 0;   // double-tap / double-click detection that also works on touch screens
     const checkFits = () => { const t = tw.querySelector("table"); tw.classList.toggle("fits", !!t && t.offsetWidth <= tw.clientWidth + 1); };
     new ResizeObserver(checkFits).observe(tw);
     window.__checkTableFits = checkFits;
@@ -1500,6 +1648,7 @@
     };
     const loop = () => {
       if (!rs) return;
+      if (!rs.moved) { rs.raf = requestAnimationFrame(loop); return; }
       const edge = 48, vh = window.innerHeight;
       let dy = 0;
       if (rs.y > vh - edge) dy = Math.min(14, (rs.y - (vh - edge)) / 3 + 2);
@@ -1515,17 +1664,25 @@
     grip.addEventListener("pointerdown", e => {
       e.preventDefault();
       try { grip.setPointerCapture(e.pointerId); } catch (err) {}
-      rs = { h0: tw.offsetHeight, py0: e.clientY + window.scrollY, y: e.clientY, raf: 0 };
+      rs = { h0: tw.offsetHeight, py0: e.clientY + window.scrollY, y: e.clientY, y0: e.clientY, raf: 0, moved: false };
       grip.classList.add("on"); document.body.classList.add("resizing");
       rs.raf = requestAnimationFrame(loop);
     });
-    grip.addEventListener("pointermove", e => { if (!rs) return; rs.y = e.clientY; apply(); });
+    grip.addEventListener("pointermove", e => {
+      if (!rs) return;
+      rs.y = e.clientY;
+      if (!rs.moved) { if (Math.abs(e.clientY - rs.y0) < 6) return; rs.moved = true; }
+      apply();
+    });
     const stop = () => {
       if (!rs) return;
+      const moved = rs.moved;
       cancelAnimationFrame(rs.raf); rs = null;
       document.documentElement.style.minHeight = "";
       grip.classList.remove("on"); document.body.classList.remove("resizing");
-      saveH();
+      if (moved) { saveH(); lastTap = 0; return; }
+      const now = Date.now();
+      if (now - lastTap < 450) { lastTap = 0; fitAll(); } else lastTap = now;
     };
     grip.addEventListener("pointerup", stop);
     grip.addEventListener("pointercancel", stop);
@@ -1543,14 +1700,15 @@
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 80); });
 
   // ---------- persistence ----------
-  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked });
+  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked, dieZero: $("dieZero").checked });
   $("showBand").addEventListener("change", render);
+  $("dieZero").addEventListener("change", render);
   let sharedView = false;
   function save() { if (sharedView) return; try { localStorage.setItem("misery-math", JSON.stringify(snap())); } catch (e) {} }
 
   function applyState(d) {
     if (d && d.inputs) ids.forEach(i => { if (typeof d.inputs[i] === "string") $(i).value = d.inputs[i]; });
-    if (d) $("showBand").checked = !!d.showBand;
+    if (d) { $("showBand").checked = !!d.showBand; $("dieZero").checked = !!d.dieZero; }
     if (d && Array.isArray(d.purchases)) {
       purchases = d.purchases.filter(p => p && typeof p === "object").map(p => ({ id: seq++, name: String(p.name ?? ""), amount: +p.amount || 0, apr: Math.max(0, +p.apr || 0), on: p.on !== false, rep: !!p.rep, every: Math.max(1, Math.round(+p.every || 1)), unit: ["d", "m", "y"].includes(p.unit) ? p.unit : "y", times: Math.max(1, Math.min(MAX_TIMES, Math.round(+p.times || 2))), stopYear: +p.stopYear >= 1900 && +p.stopYear <= 2300 ? Math.round(+p.stopYear) : null, date: parseD(p.date) ? p.date : iso(TODAY) }));
       isSample = !!d.isSample;
@@ -1564,7 +1722,7 @@
   const b64e = str => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(c => { bin += String.fromCharCode(c); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64d = code => { const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
   function shareCode() {
-    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0,
+    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0, z: $("dieZero").checked ? 1 : 0,
       p: purchases.map(p => [p.name, p.amount, p.apr || 0, p.on === false ? 0 : 1, p.date, p.rep ? 1 : 0, p.every || 1, p.unit || "y", p.times || 1, p.stopYear || 0]) };
     return b64e(JSON.stringify(o));
   }
@@ -1577,7 +1735,7 @@
       const move = ds => { const d = parseD(ds); return d ? iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift)) : ds; };
       const inputs = {}; ids.forEach(i => { if (typeof o.i[i] === "string") inputs[i] = o.i[i].slice(0, 20); });
       const pur = (Array.isArray(o.p) ? o.p : []).slice(0, 100).map(a => ({ name: String(a[0] ?? "").slice(0, 60), amount: +a[1] || 0, apr: +a[2] || 0, on: a[3] !== 0, date: move(String(a[4] ?? "")), rep: a[5] === 1, every: +a[6] || 1, unit: a[7], times: +a[8] || 1, stopYear: +a[9] ? +a[9] + Math.round(shift / 365.25) : null }));
-      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1 };
+      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1, dieZero: o.z === 1 };
     } catch (e) { return null; }
   }
   function enterShared(d) {
