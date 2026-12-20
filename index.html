@@ -816,7 +816,7 @@
       const x = m.l + i * step + gap / 2, top = y(d.end), h = Math.max(0, baseY - top);
       const rad = Math.min(4, bw / 2, h);
       s += `<path d="M${x},${baseY} V${top + rad} Q${x},${top} ${x + rad},${top} H${x + bw - rad} Q${x + bw},${top} ${x + bw},${top + rad} V${baseY} Z" data-i="${i}" class="bar ${d.end < goal ? "bad" : "good"}"/>`;
-      if ((i % every === 0 && n - 1 - i >= Math.ceil(every * 0.7)) || i === n - 1) {
+      if ((n - 1 - i) % every === 0) {   // count back from the last year so spacing stays even
         const cx = x + bw / 2, ly = baseY + laneH + 16;
         s += `<text x="${cx}" y="${ly}" text-anchor="middle">${age + i + 1}</text>`;
         s += `<text class="yr" x="${cx}" y="${ly + 13}" text-anchor="middle">${addYears(TODAY, i + 1).getFullYear()}</text>`;
