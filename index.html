@@ -237,7 +237,15 @@
   tr.target td, tr.target th { box-shadow: inset 0 -2px 0 var(--accent); }
   tr.past th .d { color: var(--accent); }
   .chart-note { min-height: 1.4em; font-size: 13px; color: var(--bad-ink); font-weight: 600; margin-top: 4px; }
-  .foot { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+  .site-foot { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .site-foot h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .site-foot p { margin: 0 0 16px; max-width: 900px; }
+  .site-foot .copyright { margin: 24px 0 0; font-size: 12px; }
+  .head-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 520px; }
+  .privacy { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-2); text-align: right; }
+  .head-actions .toolbar { justify-content: flex-end; }
+  @media (max-width: 860px) { .head-actions { align-items: flex-start; max-width: none; } .privacy { text-align: left; } .head-actions .toolbar { justify-content: flex-start; } }
+  .noscript { padding: 14px 20px; font-size: 15px; line-height: 1.5; color: #191919; background: #fbb315; text-align: center; }
   .clear { width: 100%; padding: 9px; font: inherit; font-size: 14px; font-weight: 600; color: var(--bad-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 8px; cursor: pointer; }
   .clear:hover { background: var(--bad-tint); }
   .ex-row { margin-bottom: 8px; }
@@ -280,6 +288,7 @@
 </head>
 <body>
 <div class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+<noscript><div class="noscript"><b>This calculator needs JavaScript, and it looks like it's turned off.</b> Nothing will calculate until it's on. NoScript users (awesome!): this page runs entirely in your browser and sends nothing anywhere, so it's safe to allow it.</div></noscript>
 <div class="share-bar" id="shareBar" hidden>
   <span><b>Viewing a shared scenario.</b> Changes aren't saved until you keep it.</span>
   <span class="share-bar-btns"><button type="button" id="shareKeep">Keep it</button><button type="button" id="shareBack">Back to mine</button></span>
@@ -290,6 +299,8 @@
       <h1>Misery Math Calculator</h1>
       <p>How far are you from the number, and how much will it hurt to get there?</p>
     </div>
+    <div class="head-actions">
+    <p class="privacy">This page runs fully offline and doesn't upload any of your data. If you click Copy share link and send it to someone, they'll see what you shared.</p>
     <div class="toolbar" role="toolbar" aria-label="Scenario">
       <button class="share" id="shareBtn" type="button">Copy share link</button>
       <div class="clear-row">
@@ -300,6 +311,7 @@
         <button class="clear" id="clearAll" type="button">Clear everything</button>
         <button class="clear-cancel" id="clearCancel" type="button" hidden>Cancel</button>
       </div>
+    </div>
     </div>
     <div class="toolbar-msgs">
       <input class="share-out" id="shareOut" type="text" readonly hidden aria-label="Share link">
@@ -420,10 +432,17 @@
             <tbody id="tbody"></tbody>
           </table>
         </div><div class="grip" id="tableGrip" role="separator" aria-orientation="horizontal" aria-label="Resize table. Up and down arrows resize; Enter shows every row." tabindex="0" title="Drag to resize the table. Double-click to show every row."></div></div>
-        <div class="foot">Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</div>
       </div>
     </section>
   </div>
+
+  <footer class="site-foot">
+    <h2>How the math works</h2>
+    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
+    <h2>Use it offline</h2>
+    <p>If you'd like to use this page offline, just save it (Ctrl+S, or Cmd+S on a Mac) and open the saved HTML file in your favorite browser. Your numbers are kept separately for the saved copy.</p>
+    <p class="copyright">Copyright © 2026 CrowTechIndustries lololol</p>
+  </footer>
 </div>
 
 <script>
