@@ -6,7 +6,6 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <title>Misery Math Calculator</title>
-<meta name="claude:search" content="A retirement savings calculator that compares a nest-egg goal with projected compound growth. You enter a goal, target age, current age, savings, yearly contributions and return, then add big purchases and drag them along a timeline to see how they eat into savings. It shows 4% rule income, the gap, the true cost of purchases, and a bar chart and year-by-year table that flag every year below the goal in red. Similar to a FIRE or retirement planner.">
 <style>
   :root {
     color-scheme: light;
@@ -1078,7 +1077,6 @@
   // ---------- persistence ----------
   const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample });
   function save() { try { localStorage.setItem("misery-math", JSON.stringify(snap())); } catch (e) {} }
-  window.claude?.hot?.snapshot?.(snap);
 
   function start(data) {
     let d = data && data.inputs ? data : null;
@@ -1090,7 +1088,7 @@
     } else { purchases = defaults(); isSample = true; }
     renderList(); render();
   }
-  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  start({});
 }
 </script>
 </body>
