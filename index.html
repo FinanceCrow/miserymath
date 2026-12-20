@@ -74,6 +74,9 @@
   /* purchases */
   .buy-item { border: 1px solid var(--border); border-left: 3px solid var(--buy); border-radius: 8px; padding: 8px 10px 9px; margin-top: 8px; background: var(--buy-tint); }
   .buy-item.flash { box-shadow: 0 0 0 2px var(--buy); }
+  .buy-item.off { border-left-color: var(--ink-2); background: transparent; }
+  .buy-item.off .buy-row, .buy-item.off .buy-top input[type=text] { opacity: .55; }
+  .buy-top input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0 2px 0 0; padding: 0; accent-color: var(--buy); cursor: pointer; }
   .buy-top { display: flex; gap: 6px; align-items: center; }
   .buy-top input { padding: 6px 8px; font-weight: 600; background: transparent; border-color: transparent; }
   .buy-top input:hover { border-color: var(--border); }
@@ -121,15 +124,31 @@
   .legend .line { width: 14px; height: 0; border-top: 2px dashed var(--ink); border-radius: 0; vertical-align: 3px; }
   .legend .ghost { width: 14px; height: 0; border-top: 2px solid var(--ink-2); border-radius: 0; vertical-align: 3px; }
   .legend .pill { width: 14px; height: 10px; border: 2px solid var(--buy); border-radius: 5px; background: var(--surface); }
+  .legend .pill.offp { border-color: var(--ink-2); border-style: dashed; }
   .drag-hint { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
   #chart { position: relative; margin-top: 8px; user-select: none; -webkit-user-select: none; }
   #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
   #chart text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
   #chart text.yr { font-size: 10px; opacity: .85; }
-  #chart .pillg { cursor: grab; touch-action: none; }
-  #chart .pillg.dragging { cursor: grabbing; }
+  #chart .drag { cursor: grab; touch-action: none; }
+  #chart .drag.dragging { cursor: grabbing; }
   #chart .pillg text { fill: var(--ink); font-weight: 600; }
-  #chart .pillg:hover rect, #chart .pillg.dragging rect { fill: var(--buy-tint); }
+  #chart .pillg:hover rect, #chart .pillg.dragging rect { fill: color-mix(in srgb, var(--buy) 12%, var(--surface)); }
+  #chart .pillg:focus-visible { outline: none; }
+  #chart .chk { cursor: pointer; }
+  #chart .chk:hover .box { stroke-width: 2.5; }
+  #chart .chk:focus-visible { outline: none; }
+  #chart .chk:focus-visible .box { stroke: var(--accent); stroke-width: 2.5; }
+  #chart .pillg:focus-visible rect { stroke-width: 3; }
+  #chart .dotg:hover circle:last-child, #chart .dotg.dragging circle:last-child { r: 8; }
+  #chart .tag-edit { position: absolute; z-index: 3; display: flex; gap: 6px; width: 260px; padding: 4px; background: var(--surface); border: 2px solid var(--buy); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #chart .tag-edit input { padding: 4px 8px; font-size: 13px; font-weight: 600; border-radius: 8px; }
+  #chart .tag-edit .te-name { flex: 1 1 0; }
+  #chart .tag-edit .te-money { position: relative; flex: 0 0 96px; }
+  #chart .tag-edit .te-money span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--ink-2); pointer-events: none; }
+  #chart .tag-edit .te-amt { padding-left: 18px; }
+  @media (max-width: 600px) { #chart .tag-edit input { font-size: 16px; } }
+  #chart .name-edit { position: absolute; z-index: 3; padding: 2px 10px; height: 28px; font-size: 13px; font-weight: 600; border: 2px solid var(--buy); border-radius: 14px; background: var(--surface); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
   .tip {
     position: absolute; pointer-events: none; background: var(--surface); color: var(--ink);
     border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
@@ -266,9 +285,10 @@
             <span><i class="line"></i>Goal</span>
             <span id="lgGhost"><i class="ghost"></i>Without purchases</span>
             <span id="lgBuy"><i class="pill"></i>Purchase</span>
+            <span id="lgOff"><i class="pill offp"></i>Turned off</span>
           </div>
         </div>
-        <div class="drag-hint" id="dragHint">Drag the purchase tags along the timeline to move them.</div>
+        <div class="drag-hint" id="dragHint">Drag a purchase's tag or dot along the timeline to move it. Double-click a tag to edit its name or price. Use a tag's checkbox to turn it on or off.</div>
         <div id="chart"><div class="tip" id="tip"></div></div>
       </div>
 
@@ -334,16 +354,17 @@
   let purchases = [];
   let isSample = true;
   const defaults = () => [
-    { id: seq++, name: "New car", amount: 35000, date: iso(new Date(TODAY.getFullYear() + 1, 5, 15)) },
-    { id: seq++, name: "Wedding", amount: 30000, date: iso(new Date(TODAY.getFullYear() + 4, 8, 20)) },
-    { id: seq++, name: "Kitchen remodel", amount: 45000, date: iso(new Date(TODAY.getFullYear() + 9, 3, 1)) }
+    { id: seq++, name: "New car", amount: 35000, on: true, date: iso(new Date(TODAY.getFullYear() + 1, 5, 15)) },
+    { id: seq++, name: "Wedding", amount: 30000, on: true, date: iso(new Date(TODAY.getFullYear() + 4, 8, 20)) },
+    { id: seq++, name: "Kitchen remodel", amount: 45000, on: true, date: iso(new Date(TODAY.getFullYear() + 9, 3, 1)) }
   ];
 
   // ---------- purchases list (sidebar) ----------
   function renderList() {
     $("buyList").innerHTML = purchases.map(p => `
-      <div class="buy-item" id="bi-${p.id}" data-id="${p.id}">
+      <div class="buy-item${p.on === false ? " off" : ""}" id="bi-${p.id}" data-id="${p.id}">
         <div class="buy-top">
+          <input type="checkbox" id="bc-${p.id}" data-f="on" ${p.on !== false ? "checked" : ""} aria-label="Count ${esc(p.name)}" title="Count this purchase">
           <input type="text" id="bn-${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Purchase name" placeholder="What is it?">
           <button class="x" type="button" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>
         </div>
@@ -356,8 +377,15 @@
     $("sampleNote").hidden = !isSample || !purchases.length;
   }
 
+  $("buyList").addEventListener("change", e => {
+    const el = e.target; if (el.type !== "checkbox") return;
+    const item = el.closest(".buy-item"), p = item && purchases.find(x => x.id === +item.dataset.id); if (!p) return;
+    p.on = el.checked; item.classList.toggle("off", !el.checked);
+    isSample = false; $("sampleNote").hidden = true;
+    render();
+  });
   $("buyList").addEventListener("input", e => {
-    const el = e.target, item = el.closest(".buy-item"); if (!item) return;
+    const el = e.target, item = el.closest(".buy-item"); if (!item || el.type === "checkbox") return;
     const p = purchases.find(x => x.id === +item.dataset.id); if (!p) return;
     const f = el.dataset.f;
     if (f === "amount") { moneyFormat(el); p.amount = toNum(el.value) || 0; }
@@ -374,7 +402,7 @@
   $("addBuy").addEventListener("click", () => {
     const targetAge = num("targetAge"), age = num("age");
     const yrs = isFinite(targetAge - age) && targetAge > age ? Math.min(2, targetAge - age - 0.5) : 1;
-    const p = { id: seq++, name: "New purchase", amount: 10000, date: iso(dateAt(Math.max(0.1, yrs))) };
+    const p = { id: seq++, name: "New purchase", amount: 10000, on: true, date: iso(dateAt(Math.max(0.1, yrs))) };
     purchases.push(p); isSample = false; renderList(); render();
     const el = $("bn-" + p.id); if (el) { el.focus(); el.select(); }
   });
@@ -387,7 +415,7 @@
   function bucketize(years) {
     const b = new Array(years).fill(0), names = Array.from({ length: years }, () => []);
     purchases.forEach(p => {
-      const d = parseD(p.date); if (!d || !(p.amount > 0)) return;
+      const d = parseD(p.date); if (!d || !(p.amount > 0) || p.on === false) return;
       const k = yearIndex(d);
       if (k >= 0 && k < years) { b[k] += p.amount; names[k].push(p.name || "Purchase"); }
     });
@@ -484,14 +512,15 @@
     purchases.forEach(p => {
       const h = $("bh-" + p.id); const d = parseD(p.date);
       let txt = "", warn = false;
-      if (!d) { txt = "Pick a date."; warn = true; }
+      if (p.on === false) { txt = "Turned off, so it's not counted."; warn = false; }
+      else if (!d) { txt = "Pick a date."; warn = true; }
       else {
         const k = yearIndex(d);
         if (k < 0) { txt = "That date has passed, so it's not counted."; warn = true; }
         else if (k >= years) { txt = "After your target age, so it's not counted."; warn = true; }
         else txt = "Comes out of your age " + (age + k + 1) + " savings";
       }
-      if (!warn && p.amount > 0) spent += p.amount; else if (p.amount > 0) uncounted++;
+      if (!warn && p.on !== false && p.amount > 0) spent += p.amount; else if (p.amount > 0) uncounted++;
       if (h) { h.textContent = txt; h.className = "buy-hint" + (warn ? " warn" : ""); }
     });
 
@@ -501,7 +530,7 @@
     if (spent > 0) {
       const cost = baseFinal - final;
       $("mSpent").textContent = fmt(spent);
-      $("mSpentS").textContent = "over " + purchases.filter(p => { const d = parseD(p.date); return d && yearIndex(d) >= 0 && yearIndex(d) < years && p.amount > 0; }).length + " purchase(s)";
+      $("mSpentS").textContent = "over " + purchases.filter(p => { const d = parseD(p.date); return p.on !== false && d && yearIndex(d) >= 0 && yearIndex(d) < years && p.amount > 0; }).length + " purchase(s)";
       $("mCostK").textContent = "Less in your nest egg at " + targetAge;
       $("mCost").textContent = "−" + fmt(cost);
       $("mCostS").textContent = (cost / spent).toFixed(1) + "× what you spent · " + fmt(cost * 0.04) + "/yr less income";
@@ -533,7 +562,8 @@
 
     ctx = { rows, base, age, goal, years, showGhost: spent > 0 };
     $("lgGhost").style.display = spent > 0 ? "" : "none";
-    $("lgBuy").style.display = purchases.length ? "" : "none";
+    $("lgBuy").style.display = purchases.some(p => p.on !== false) ? "" : "none";
+    $("lgOff").style.display = purchases.some(p => p.on === false) ? "" : "none";
     $("dragHint").style.display = purchases.length ? "" : "none";
     drawChart();
     save();
@@ -554,7 +584,7 @@
     const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
     return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
   }
-  let drag = null;
+  let drag = null, lastTap = { id: null, t: 0 }, editing = null;
   function drawChart() {
     if (!ctx) return;
     const { rows, base, age, goal, years, showGhost } = ctx;
@@ -570,10 +600,10 @@
       const d = parseD(p.date); if (!d) return null;
       const pos = posOf(d); if (pos < 0 || pos >= years) return null;
       const label = (p.name || "Purchase").slice(0, 16) + " " + fmtShort(-(p.amount || 0)).replace("-", "−");
-      const w = Math.round(label.length * 6.4 + 18);
+      const w = Math.round(label.length * 6.4 + 18 + 16);
       const x = m0.l + pos * step;
       const left = Math.min(W - m0.r - w, Math.max(m0.l - 20, x - w / 2));
-      return { p, d, x, w, left, label };
+      return { p, d, x, w, left, label, off: p.on === false };
     }).filter(Boolean).sort((a, b) => a.x - b.x);
     const laneEnds = [];
     tags.forEach(t => {
@@ -610,48 +640,52 @@
         s += `<text class="yr" x="${cx}" y="${ly + 13}" text-anchor="middle">${addYears(TODAY, i + 1).getFullYear()}</text>`;
       }
     });
-    // ghost line (no purchases)
     if (showGhost) {
       const pts = base.map((d, i) => `${(m.l + i * step + step / 2).toFixed(1)},${y(d.end).toFixed(1)}`).join(" ");
-      s += `<polyline points="${pts}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round" opacity=".85"/>`;
+      s += `<polyline points="${pts}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     }
-    // goal line
     const gy = y(goal);
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>`;
-    s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${fmtShort(goal).length * 7 + 40}" height="16" rx="3" fill="var(--surface)" opacity=".9"/>`;
-    s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600">Goal ${fmtShort(goal)}</text>`;
-    s += `<line id="hoverLine" x1="0" x2="0" y1="${m.t}" y2="${baseY}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+    s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${fmtShort(goal).length * 7 + 40}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
+    s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600" pointer-events="none">Goal ${fmtShort(goal)}</text>`;
+    s += `<rect id="hoverBox" x="0" y="${m.t}" width="${step}" height="${ih}" fill="var(--ink)" opacity="0" pointer-events="none"/>`;
     s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
-    // purchase lane
     if (lanes) {
-      s += `<rect x="${m.l}" y="${baseY + 4}" width="${iw}" height="${laneH - 6}" rx="6" fill="var(--buy-tint)" opacity=".6"/>`;
+      s += `<rect x="${m.l}" y="${baseY + 4}" width="${iw}" height="${laneH - 6}" rx="6" fill="var(--buy-tint)" opacity=".6" pointer-events="none"/>`;
       tags.forEach(t => {
-        const ty = baseY + 10 + t.lv * 24;
-        s += `<line x1="${t.x}" x2="${t.x}" y1="${m.t}" y2="${ty}" stroke="var(--buy)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".7" pointer-events="none"/>`;
-        s += `<circle cx="${t.x}" cy="${baseY}" r="4" fill="var(--buy)" stroke="var(--surface)" stroke-width="2" pointer-events="none"/>`;
-        s += `<g class="pillg${drag && drag.id === t.p.id ? " dragging" : ""}" data-id="${t.p.id}" tabindex="0" role="slider" aria-label="${esc(t.p.name)} purchase date" aria-valuetext="${esc(fmtMDY(t.d))}">
-          <rect x="${t.left}" y="${ty}" width="${t.w}" height="20" rx="10" fill="var(--surface)" stroke="var(--buy)" stroke-width="2"/>
-          <text x="${t.left + t.w / 2}" y="${ty + 14}" text-anchor="middle">${esc(t.label)}</text></g>`;
+        const ty = baseY + 10 + t.lv * 24, id = t.p.id, dr = drag && drag.id === id && drag.moved ? " dragging" : "";
+        const col = t.off ? "var(--ink-2)" : "var(--buy)";
+        s += `<line x1="${t.x}" x2="${t.x}" y1="${m.t}" y2="${ty}" stroke="${col}" stroke-width="1.5" stroke-dasharray="2 3" opacity="${t.off ? .45 : .7}" pointer-events="none"/>`;
+        s += `<g class="dotg drag${dr}${t.off ? " off" : ""}" data-id="${id}">
+          <circle cx="${t.x}" cy="${baseY}" r="14" fill="transparent"/>
+          <circle cx="${t.x}" cy="${baseY}" r="6" fill="${t.off ? "var(--surface)" : "var(--buy)"}" stroke="${t.off ? "var(--ink-2)" : "var(--surface)"}" stroke-width="2"/></g>`;
+        s += `<g class="pillg drag${dr}${t.off ? " off" : ""}" data-id="${id}" tabindex="0" role="slider" aria-label="${esc(t.p.name)} purchase date${t.off ? " (turned off)" : ""}. Arrow keys move it, Enter edits it." aria-valuetext="${esc(fmtMDY(t.d))}">
+          <rect x="${t.left}" y="${ty}" width="${t.w}" height="20" rx="10" fill="var(--surface)" stroke="${col}" stroke-width="2"${t.off ? ' stroke-dasharray="4 3"' : ""}/>
+          <text x="${t.left + 16 + (t.w - 16) / 2}" y="${ty + 14}" text-anchor="middle"${t.off ? ' style="fill:var(--ink-2);text-decoration:line-through"' : ""}>${esc(t.label)}</text></g>`;
+        s += `<g class="chk${t.off ? " off" : ""}" data-id="${id}" role="checkbox" aria-checked="${!t.off}" tabindex="0" aria-label="Count ${esc(t.p.name)}">
+          <rect x="${t.left + 1}" y="${ty - 2}" width="24" height="24" fill="transparent"/>
+          <rect class="box" x="${t.left + 7}" y="${ty + 4.5}" width="11" height="11" rx="3" fill="${t.off ? "var(--surface)" : "var(--buy)"}" stroke="${t.off ? "var(--ink-2)" : "var(--buy)"}" stroke-width="1.5"/>
+          ${t.off ? "" : `<path d="M${t.left + 9.5},${ty + 10} l2.2,2.3 l4,-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`;
       });
     }
     s += `</svg>`;
 
     const old = box.querySelector("svg"); if (old) old.remove();
     box.insertAdjacentHTML("beforeend", s);
-    const svg = box.querySelector("svg"), tip = $("tip"), hl = svg.getElementById("hoverLine");
+    const svg = box.querySelector("svg"), tip = $("tip"), hb = svg.getElementById("hoverBox");
     const scaleOf = () => W / svg.getBoundingClientRect().width;
-    ctx.geom = { W, m, step, years, baseY, y };
+    ctx.geom = { W, m, step, years, baseY, y, tags };
 
-    // bar hover
+    // bar hover: highlight a column band, keep every bar its real color, tooltip beside the bar
     const hit = svg.getElementById("hit");
+    const hideHover = () => { tip.style.opacity = 0; hb.setAttribute("opacity", 0); };
     hit.addEventListener("pointermove", ev => {
       if (drag) return;
       const rect = svg.getBoundingClientRect(), sc = scaleOf();
       const px = (ev.clientX - rect.left) * sc;
       const i = Math.min(n - 1, Math.max(0, Math.floor((px - m.l) / step)));
-      const d = rows[i], below = d.end < goal, cx = m.l + i * step + step / 2;
-      svg.querySelectorAll(".bar").forEach(b => b.setAttribute("opacity", +b.dataset.i === i ? 1 : 0.55));
-      hl.setAttribute("x1", cx); hl.setAttribute("x2", cx); hl.setAttribute("opacity", 0.5);
+      const d = rows[i], below = d.end < goal;
+      hb.setAttribute("x", m.l + i * step); hb.setAttribute("opacity", 0.06);
       tip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Age ${age + i + 1} · ${fmtMY(addYears(TODAY, i + 1))} · <span style="color:${below ? "var(--bad-ink)" : "var(--good-ink)"}">${below ? "▼ Below goal" : "✓ At goal"}</span></div>
         <div class="row"><span>End balance</span><span>${fmt(d.end)}</span></div>
         ${showGhost ? `<div class="row"><span>Without purchases</span><span>${fmt(base[i].end)}</span></div>` : ""}
@@ -661,31 +695,35 @@
         <div class="row"><span>4% income</span><span>${fmt(d.end * 0.04)}/yr</span></div>
         <div class="row"><span>% of goal</span><span>${Math.round(d.end / goal * 100)}%</span></div>`;
       tip.style.opacity = 1;
-      const tw = tip.offsetWidth;
-      tip.style.left = Math.min(rect.width - tw, Math.max(0, cx / sc - tw / 2)) + "px";
-      tip.style.top = Math.max(0, y(d.end) / sc - tip.offsetHeight - 10) + "px";
+      const tw = tip.offsetWidth, colL = (m.l + i * step) / sc, colR = (m.l + (i + 1) * step) / sc;
+      tip.style.left = (colR + 10 + tw <= rect.width ? colR + 10 : Math.max(0, colL - 10 - tw)) + "px";
+      tip.style.top = (m.t / sc) + "px";
     });
-    hit.addEventListener("pointerleave", () => {
-      if (drag) return;
-      tip.style.opacity = 0; hl.setAttribute("opacity", 0);
-      svg.querySelectorAll(".bar").forEach(b => b.setAttribute("opacity", 1));
-    });
+    hit.addEventListener("pointerleave", () => { if (!drag) hideHover(); });
+    hit.addEventListener("pointerup", ev => { if (ev.pointerType !== "mouse") setTimeout(hideHover, 1800); });
 
-    // purchase drag start + keyboard
-    svg.querySelectorAll(".pillg").forEach(g => {
+    // purchases: drag from the tag or the dot; double-click / double-tap the tag to rename
+    svg.querySelectorAll(".drag").forEach(g => {
       g.addEventListener("pointerdown", ev => {
+        if (ev.button > 0) return;
         ev.preventDefault();
         const p = purchases.find(x => x.id === +g.dataset.id); if (!p) return;
         const rect = svg.getBoundingClientRect(), sc = scaleOf();
         const px = (ev.clientX - rect.left) * sc;
-        const d = parseD(p.date);
-        drag = { id: p.id, offset: px - (m.l + posOf(d) * step) };
+        drag = { id: p.id, offset: px - (m.l + posOf(parseD(p.date)) * step), x0: ev.clientX, px, moved: false, isPill: g.classList.contains("pillg") };
         flashItem(p.id);
-        g.classList.add("dragging");
-        showDragTip(p);
       });
+    });
+    svg.querySelectorAll(".chk").forEach(c => {
+      c.addEventListener("pointerdown", ev => { ev.stopPropagation(); ev.preventDefault(); });
+      c.addEventListener("click", ev => { ev.stopPropagation(); toggleOn(+c.dataset.id, false); });
+      c.addEventListener("keydown", ev => { if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); toggleOn(+c.dataset.id, true); } });
+    });
+    svg.querySelectorAll(".pillg").forEach(g => {
       g.addEventListener("keydown", ev => {
         const p = purchases.find(x => x.id === +g.dataset.id); if (!p) return;
+        if (ev.key === "Enter" || ev.key === "F2") { ev.preventDefault(); openEditor(p.id); return; }
+        if (ev.key === " ") { ev.preventDefault(); toggleOn(p.id); const again = $("chart").querySelector(`.pillg[data-id="${p.id}"]`); if (again) again.focus(); return; }
         const d = parseD(p.date); let nd = null;
         if (ev.key === "ArrowRight") nd = new Date(d.getFullYear(), d.getMonth() + (ev.shiftKey ? 12 : 1), d.getDate());
         if (ev.key === "ArrowLeft") nd = new Date(d.getFullYear(), d.getMonth() - (ev.shiftKey ? 12 : 1), d.getDate());
@@ -697,8 +735,18 @@
         const again = $("chart").querySelector(`.pillg[data-id="${p.id}"]`); if (again) again.focus();
       });
     });
+    if (editing) placeEditor();
   }
 
+  function toggleOn(id, refocusChk) {
+    const p = purchases.find(x => x.id === id); if (!p) return;
+    p.on = p.on === false;
+    const cb = $("bc-" + id); if (cb) cb.checked = p.on;
+    const it = $("bi-" + id); if (it) it.classList.toggle("off", !p.on);
+    isSample = false; $("sampleNote").hidden = true;
+    render();
+    if (refocusChk) { const c = $("chart").querySelector(`.chk[data-id="${id}"]`); if (c) c.focus({ preventScroll: true }); }
+  }
   function setDate(p, d) {
     p.date = iso(d); isSample = false; $("sampleNote").hidden = true;
     const inp = $("bd-" + p.id); if (inp) inp.value = p.date;
@@ -708,7 +756,7 @@
     const tip = $("tip"), d = parseD(p.date); if (!d || !ctx || !ctx.geom) return;
     const { m, step } = ctx.geom, svg = $("chart").querySelector("svg"), sc = ctx.geom.W / svg.getBoundingClientRect().width;
     const k = yearIndex(d);
-    tip.innerHTML = `<div style="font-weight:600">${esc(p.name || "Purchase")} · ${fmt(p.amount || 0)}</div><div>${fmtMDY(d)} · age ${ctx.age + k + 1} savings</div>`;
+    tip.innerHTML = `<div style="font-weight:600">${esc(p.name || "Purchase")} · ${fmt(p.amount || 0)}${p.on === false ? " · off" : ""}</div><div>${fmtMDY(d)} · age ${ctx.age + k + 1} savings</div>`;
     tip.style.opacity = 1;
     const tw = tip.offsetWidth, x = (m.l + posOf(d) * step) / sc;
     tip.style.left = Math.min(svg.getBoundingClientRect().width - tw, Math.max(0, x - tw / 2)) + "px";
@@ -720,6 +768,7 @@
   }
   window.addEventListener("pointermove", ev => {
     if (!drag || !ctx || !ctx.geom) return;
+    if (!drag.moved) { if (Math.abs(ev.clientX - drag.x0) < 4) return; drag.moved = true; }
     const p = purchases.find(x => x.id === drag.id); if (!p) return;
     const svg = $("chart").querySelector("svg"), rect = svg.getBoundingClientRect();
     const { W, m, step, years } = ctx.geom, sc = W / rect.width;
@@ -727,17 +776,77 @@
     let pos = (px - m.l) / step;
     pos = Math.max(posOf(TODAY), Math.min(years - 1e-4, pos));
     const nd = dateAt(pos);
-    if (iso(nd) !== p.date) { setDate(p, nd); }
+    if (iso(nd) !== p.date) setDate(p, nd); else drawChart();
     showDragTip(p);
   });
   const endDrag = () => {
     if (!drag) return;
-    drag = null; $("tip").style.opacity = 0;
+    const d = drag; drag = null;
+    $("tip").style.opacity = 0;
     document.querySelectorAll(".buy-item.flash").forEach(e => e.classList.remove("flash"));
-    drawChart();
+    if (d.moved) { drawChart(); lastTap = { id: null, t: 0 }; return; }
+    // a tap without movement: two quick taps on a tag = rename
+    const now = Date.now();
+    if (d.isPill && lastTap.id === d.id && now - lastTap.t < 450) { lastTap = { id: null, t: 0 }; openEditor(d.id, clickedPrice(d)); }
+    else lastTap = { id: d.id, t: now };
   };
+  // was the tap on the price part of the tag?
+  function clickedPrice(d) {
+    const t = ctx && ctx.geom && ctx.geom.tags.find(x => x.p.id === d.id); if (!t) return "name";
+    const priceText = " " + fmtShort(t.p.amount || 0);
+    const priceW = priceText.length * 6.4;
+    return d.px >= t.left + t.w - 9 - priceW ? "amount" : "name";
+  }
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
+
+  // ---------- edit name & price on the chart ----------
+  function openEditor(id, focusField) {
+    const p = purchases.find(x => x.id === id); if (!p) return;
+    closeEditor(false);
+    const wrap = document.createElement("div");
+    wrap.className = "tag-edit";
+    wrap.innerHTML = `<input type="text" class="te-name" aria-label="Purchase name" placeholder="Name">
+      <span class="te-money"><span>$</span><input type="text" class="te-amt" inputmode="numeric" aria-label="Purchase price"></span>`;
+    const nameIn = wrap.querySelector(".te-name"), amtIn = wrap.querySelector(".te-amt");
+    nameIn.value = p.name;
+    amtIn.value = p.amount ? Number(p.amount).toLocaleString("en-US") : "";
+    $("chart").appendChild(wrap);
+    editing = { id, wrap, nameIn, amtIn };
+    placeEditor();
+    const f = focusField === "amount" ? amtIn : nameIn;
+    f.focus(); f.select();
+    amtIn.addEventListener("input", () => moneyFormat(amtIn));
+    wrap.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); closeEditor(true); }
+      else if (e.key === "Escape") { e.preventDefault(); closeEditor(false); }
+    });
+    wrap.addEventListener("focusout", e => { if (!wrap.contains(e.relatedTarget)) closeEditor(true); });
+  }
+  function placeEditor() {
+    if (!editing || !ctx || !ctx.geom) return;
+    const t = ctx.geom.tags.find(x => x.p.id === editing.id), svg = $("chart").querySelector("svg");
+    if (!t || !svg) return;
+    const box = svg.getBoundingClientRect(), sc = ctx.geom.W / box.width;
+    const ty = ctx.geom.baseY + 10 + t.lv * 24, w = 260;
+    const left = Math.min(box.width - w, Math.max(0, t.left / sc));
+    Object.assign(editing.wrap.style, { left: left + "px", top: (ty / sc - 6) + "px" });
+  }
+  function closeEditor(commit) {
+    if (!editing) return;
+    const { id, wrap, nameIn, amtIn } = editing; editing = null;
+    const p = purchases.find(x => x.id === id);
+    const name = nameIn.value.trim(), amt = toNum(amtIn.value);
+    wrap.remove();
+    if (commit && p) {
+      let changed = false;
+      if (name && name !== p.name) { p.name = name; const s = $("bn-" + id); if (s) s.value = name; changed = true; }
+      if (isFinite(amt) && amt >= 0 && amt !== p.amount) { p.amount = amt; const s = $("ba-" + id); if (s) s.value = amt ? amt.toLocaleString("en-US") : ""; changed = true; }
+      if (changed) { isSample = false; $("sampleNote").hidden = true; render(); }
+    }
+    const g = $("chart").querySelector(`.pillg[data-id="${id}"]`); if (g) g.focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#chart")) $("tip").style.opacity = 0; }, true);
 
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 80); });
@@ -752,7 +861,7 @@
     if (!d) { try { const raw = localStorage.getItem("misery-math"); if (raw) d = JSON.parse(raw); } catch (e) {} }
     if (d && d.inputs) ids.forEach(i => { if (typeof d.inputs[i] === "string") $(i).value = d.inputs[i]; });
     if (d && Array.isArray(d.purchases)) {
-      purchases = d.purchases.filter(p => p && typeof p === "object").map(p => ({ id: seq++, name: String(p.name ?? ""), amount: +p.amount || 0, date: parseD(p.date) ? p.date : iso(TODAY) }));
+      purchases = d.purchases.filter(p => p && typeof p === "object").map(p => ({ id: seq++, name: String(p.name ?? ""), amount: +p.amount || 0, on: p.on !== false, date: parseD(p.date) ? p.date : iso(TODAY) }));
       isSample = !!d.isSample;
     } else { purchases = defaults(); isSample = true; }
     renderList(); render();
