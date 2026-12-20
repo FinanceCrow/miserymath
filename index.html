@@ -9,7 +9,7 @@
 <style>
   :root {
     color-scheme: light;
-    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #595959;
     --grid: #e7e7e7; --axis: #c2c2c2; --border: #e2e2e2; --accent: #257de0;
     --good: #0aac23; --good-ink: #08801a; --bad: #dc3c3d; --bad-ink: #c22f30;
     --bad-tint: rgba(220, 60, 61, 0.08); --good-tint: rgba(10, 172, 35, 0.08);
@@ -36,6 +36,10 @@
     --buy: #9887ef; --buy-tint: rgba(152, 135, 239, 0.14);
     --input-bg: #111111;
   }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  #chart #hit:focus { outline: none; }
+  #chart #hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
+  input[aria-invalid="true"] { border-color: var(--bad); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   * { box-sizing: border-box; }
@@ -77,7 +81,7 @@
   .buy-item.flash { box-shadow: 0 0 0 2px var(--buy); }
   .buy-item.off { border-left-color: var(--ink-2); background: transparent; }
   .buy-item.off .buy-row, .buy-item.off .buy-top input[type=text] { opacity: .55; }
-  .buy-top input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0 2px 0 0; padding: 0; accent-color: var(--buy); cursor: pointer; }
+  .buy-top input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 2px 4px 2px 2px; padding: 0; accent-color: var(--buy); cursor: pointer; }
   .buy-top { display: flex; gap: 6px; align-items: center; }
   .buy-top input { padding: 6px 8px; font-weight: 600; background: transparent; border-color: transparent; }
   .buy-top input:hover { border-color: var(--border); }
@@ -86,7 +90,7 @@
   .buy-row input { padding: 6px 8px; font-size: 14px; }
   .buy-row .field.has-pre input { padding-left: 20px; }
   .buy-row .field .pre { left: 8px; font-size: 13px; }
-  .x { flex: none; width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer; }
+  .x { flex: none; width: 36px; height: 36px; border-radius: 6px; border: 0; background: transparent; color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer; }
   .x:hover { background: var(--border); color: var(--ink); }
   .x:focus-visible, .add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .apr-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 6px; align-items: center; margin-top: 6px; }
@@ -138,9 +142,11 @@
   .drag-hint { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
   #chart { position: relative; margin-top: 8px; user-select: none; -webkit-user-select: none; }
   #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-  #chart text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
-  #chart text.yr { font-size: 10px; opacity: .85; }
-  #chart .bar.bad { fill: var(--bad); }
+  #chart text { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #chart text.yr { font-size: 11px; }
+  #chart .bar.bad { fill: url(#hatchBad); }
+  #chart .hatch-bg { fill: var(--bad); }
+  #chart .hatch-ln { stroke: rgba(255, 255, 255, .45); }
   #chart .bar.good { fill: var(--good); }
   #chart .drag { cursor: grab; touch-action: none; }
   #chart .drag.dragging { cursor: grabbing; }
@@ -179,20 +185,21 @@
   table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
   th, td { padding: 7px 10px; text-align: right; white-space: nowrap; vertical-align: top; }
   th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tbody th { padding: 7px 10px; white-space: nowrap; vertical-align: top; color: inherit; }
   thead th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border); z-index: 1; }
   tbody tr { border-bottom: 1px solid var(--border); }
   tbody tr:last-child { border-bottom: 0; }
-  td .d { display: block; font-size: 11px; color: var(--ink-2); }
+  td .d, tbody th .d { display: block; font-size: 12px; color: var(--ink-2); }
   tr.below { background: var(--bad-tint); }
   tr.below td.bal { color: var(--bad-ink); font-weight: 600; }
   tr.above td.bal { color: var(--good-ink); font-weight: 600; }
   td.hit { color: var(--buy); font-weight: 600; }
   td.hit .d { color: var(--ink-2); font-weight: 400; }
-  .badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
   .badge.below { color: var(--bad-ink); background: var(--bad-tint); }
   .badge.above { color: var(--good-ink); background: var(--good-tint); }
-  tr.target td { box-shadow: inset 0 -2px 0 var(--accent); }
-  tr.past td:first-child .d { color: var(--accent); }
+  tr.target td, tr.target th { box-shadow: inset 0 -2px 0 var(--accent); }
+  tr.past th .d { color: var(--accent); }
   .chart-note { min-height: 1.4em; font-size: 13px; color: var(--bad-ink); font-weight: 600; margin-top: 4px; }
   .foot { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
   .clear { width: 100%; padding: 9px; font: inherit; font-size: 14px; font-weight: 600; color: var(--bad-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 8px; cursor: pointer; }
@@ -227,6 +234,7 @@
 </style>
 </head>
 <body>
+<div class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="wrap">
   <header>
     <h1>Misery Math Calculator</h1>
@@ -241,13 +249,13 @@
         <label for="goal">Retirement nest egg goal</label>
         <div class="field has-pre"><span class="pre">$</span><input id="goal" class="money" type="text" inputmode="numeric" value="1,500,000"></div>
         <label for="targetAge">Age you want to get there</label>
-        <div class="field"><input id="targetAge" type="number" min="1" max="110" value="60"></div>
+        <div class="field"><input id="targetAge" type="number" min="1" max="110" step="1" value="60"></div>
       </div>
 
       <div class="step">
         <div class="step-label">2 · Where you are now</div>
         <label for="age">Current age</label>
-        <div class="field"><input id="age" type="number" min="0" max="110" value="20"></div>
+        <div class="field"><input id="age" type="number" min="0" max="110" step="1" value="20"></div>
         <label for="savings">Current savings</label>
         <div class="field has-pre"><span class="pre">$</span><input id="savings" class="money" type="text" inputmode="numeric" value="10,000"></div>
       </div>
@@ -264,7 +272,7 @@
 
       <div class="step">
         <div class="step-label buy">4 · The misery: big purchases</div>
-        <div class="hint">Each purchase comes out of that year's savings. If it's bigger than a year's savings, the rest comes out of the years after, charging its interest rate on what's left, like a loan.</div>
+        <div class="hint">Each purchase comes out of that year's savings. If it's bigger than a year's savings, the rest comes out of the years after. Its interest rate is charged each month on what's still owed, like a loan.</div>
         <label for="payPct">Share of yearly savings that pays off purchases</label>
         <div class="field has-suf"><input id="payPct" type="number" min="0" max="100" step="5" value="100"><span class="suf">%</span></div>
         <div class="hint">The rest keeps getting invested while you pay purchases down. Lower it to pay them off slower, which can come out ahead when a purchase's interest rate is lower than your expected annual return.</div>
@@ -272,7 +280,7 @@
         <button class="add" id="addBuy" type="button">+ Add a purchase</button>
         <div class="hint" id="sampleNote">Sample purchases shown. Edit or remove them.</div>
       </div>
-      <div class="err" id="err"></div>
+      <div class="err" id="err" aria-live="polite"></div>
       <div class="step">
         <div class="clear-row ex-row">
           <button class="example" id="openExample" type="button">Open example</button>
@@ -313,7 +321,7 @@
       </div>
 
       <div class="verdict" id="verdict">
-        <div class="icon" id="vIcon"></div>
+        <div class="icon" id="vIcon" aria-hidden="true"></div>
         <div><b id="vTitle"></b><span id="vText"></span></div>
       </div>
 
@@ -331,7 +339,7 @@
         <div class="chart-head">
           <h2 style="margin:0">Balance by age</h2>
           <div class="legend">
-            <span><i style="background:var(--bad)"></i>Below goal</span>
+            <span><i style="background: repeating-linear-gradient(45deg, var(--bad) 0 3px, color-mix(in srgb, var(--bad) 55%, #fff) 3px 5px)"></i>Below goal</span>
             <span><i style="background:var(--good)"></i>At or above goal</span>
             <span><i class="line"></i>Goal</span>
             <span id="lgGhost"><i class="ghost"></i>Without purchases</span>
@@ -348,11 +356,12 @@
         <h2>Year-by-year growth</h2>
         <div class="table-box"><div class="table-wrap" id="tableWrap">
           <table>
-            <thead><tr><th>Age</th><th>Status</th><th>Start balance</th><th>Purchases</th><th>You add</th><th>Growth</th><th>End balance</th><th>4% income</th><th>% of goal</th></tr></thead>
+            <caption class="sr-only" id="tCaption">Year-by-year growth</caption>
+            <thead><tr><th scope="col">Age</th><th scope="col">Status</th><th scope="col">Start balance</th><th scope="col">Purchases</th><th scope="col">You add</th><th scope="col">Growth</th><th scope="col">End balance</th><th scope="col">4% income</th><th scope="col">% of goal</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
         </div><div class="grip" id="tableGrip" role="separator" aria-orientation="horizontal" aria-label="Resize table. Use up and down arrows." tabindex="0" title="Drag to resize"></div></div>
-        <div class="foot">Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; any balance still owed after a purchase's own year charges that purchase's interest rate, compounded monthly. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</div>
+        <div class="foot">Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</div>
       </div>
     </section>
   </div>
@@ -423,11 +432,11 @@
           <button class="x" type="button" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>
         </div>
         <div class="buy-row">
-          <div class="field has-pre"><span class="pre">$</span><input type="text" id="ba-${p.id}" data-f="amount" class="money" inputmode="numeric" value="${p.amount ? Number(p.amount).toLocaleString("en-US") : ""}" aria-label="Purchase amount"></div>
-          <input type="date" id="bd-${p.id}" data-f="date" value="${esc(p.date)}" min="${iso(TODAY)}" aria-label="Purchase date">
+          <div class="field has-pre"><span class="pre">$</span><input type="text" id="ba-${p.id}" data-f="amount" class="money" inputmode="numeric" aria-describedby="bh-${p.id}" value="${p.amount ? Number(p.amount).toLocaleString("en-US") : ""}" aria-label="Purchase amount"></div>
+          <input type="date" id="bd-${p.id}" data-f="date" aria-describedby="bh-${p.id}" value="${esc(p.date)}" min="${iso(TODAY)}" aria-label="Purchase date">
         </div>
         <div class="apr-row">
-          <label for="br-${p.id}">Interest if it takes over a year to pay off</label>
+          <label for="br-${p.id}">Interest rate on what's still owed</label>
           <div class="field has-suf"><input type="number" id="br-${p.id}" data-f="apr" min="0" max="99" step="0.1" value="${p.apr ? esc(p.apr) : ""}" placeholder="0" aria-label="Interest rate for ${esc(p.name)}"><span class="suf">%</span></div>
         </div>
         <div class="buy-hint" id="bh-${p.id}"></div>
@@ -472,34 +481,43 @@
   // ---------- simulation ----------
   // buckets[i] = total purchases dated in year i (year 0 starts today)
   // buckets[y] = purchases that land in year y (year 0 starts today)
+  // Month index of a date: month 0 is the month starting today.
+  const monthIndex = d => {
+    let mi = (d.getFullYear() - TODAY.getFullYear()) * 12 + (d.getMonth() - TODAY.getMonth());
+    if (d.getDate() < TODAY.getDate()) mi--;
+    return mi;
+  };
   function bucketize(years) {
     const b = Array.from({ length: years }, () => []), names = Array.from({ length: years }, () => []);
     purchases.forEach(p => {
       const d = parseD(p.date); if (!d || !(p.amount > 0) || p.on === false) return;
-      const k = yearIndex(d);
-      if (k >= 0 && k < years) { b[k].push({ id: p.id, amount: p.amount, apr: Math.max(0, +p.apr || 0) / 100 }); names[k].push(p.name || "Purchase"); }
+      const mi = monthIndex(d), k = Math.floor(mi / 12);
+      if (mi >= 0 && k < years) { b[k].push({ id: p.id, amount: p.amount, apr: Math.max(0, +p.apr || 0) / 100, mi }); names[k].push(p.name || "Purchase"); }
     });
     return { b, names };
   }
-  // Savings go to purchases first (oldest first), the rest gets invested. Anything still unpaid
-  // after the purchase's own year is carried like a loan and charges its interest monthly.
-  function simulate(P, annual, r, nYears, buckets) {
+  // Each month: interest is charged on what's still owed on each purchase (from the month you
+  // buy it), then savings (times the pay-off share) pay purchases down, oldest first, and the
+  // rest gets invested. From year `retireAt` on, savings stop and 4% of the balance at that
+  // point is withdrawn each year (monthly) only as needed to pay off what's still owed.
+  function simulate(P, annual, r, nYears, buckets, retireAt = Infinity) {
     const m = Math.pow(1 + r, 1 / 12) - 1, perMonth = annual / 12;
     const rows = [], debts = [], stats = {};
-    let bal = P;
+    let bal = P, draw = 0;
     for (let y = 0; y < nYears; y++) {
-      let newBuys = 0, hit = 0, interest = 0, add = 0;
-      ((buckets && buckets[y]) || []).forEach(q => {
-        debts.push({ id: q.id, bal: q.amount, apr: q.apr, y0: y });
-        stats[q.id] = { interest: 0, paidYear: null };
-        newBuys += q.amount;
-      });
+      let newBuys = 0, hit = 0, interest = 0, add = 0, withdraw = 0;
+      const retired = y >= retireAt;
+      if (y === retireAt) draw = bal * 0.04 / 12;
+      const incoming = ((buckets && buckets[y]) || []).slice().sort((a, b) => a.mi - b.mi);
+      incoming.forEach(q => { stats[q.id] = { interest: 0, paidYear: null }; newBuys += q.amount; });
       const start = bal;
       for (let k = 0; k < 12; k++) {
-        let pool = perMonth * payShare;
+        const t = y * 12 + k;
+        incoming.forEach(q => { if (q.mi === t) debts.push({ id: q.id, bal: q.amount, apr: q.apr, mi: q.mi }); });
+        let pool = retired ? draw : perMonth * payShare;
         for (const d of debts) {
           if (d.bal <= 0) continue;
-          if (y > d.y0 && d.apr > 0) { const i = d.bal * d.apr / 12; d.bal += i; interest += i; stats[d.id].interest += i; }
+          if (d.apr > 0) { const i = d.bal * d.apr / 12; d.bal += i; interest += i; stats[d.id].interest += i; }
         }
         for (const d of debts) {
           if (d.bal <= 0 || pool <= 0) continue;
@@ -507,11 +525,16 @@
           d.bal -= pay; pool -= pay; hit += pay;
           if (d.bal <= 1e-6) { d.bal = 0; stats[d.id].paidYear = y; }
         }
-        const invest = perMonth * (1 - payShare) + pool;
-        bal = bal * (1 + m) + invest; add += invest;
+        if (retired) {
+          const out = draw - pool;
+          bal = bal * (1 + m) - out; withdraw += out;
+        } else {
+          const invest = perMonth * (1 - payShare) + pool;
+          bal = bal * (1 + m) + invest; add += invest;
+        }
       }
       const owed = debts.reduce((t, d) => t + d.bal, 0);
-      rows.push({ start, newBuys, hit, interest, add, growth: bal - start - add, end: bal, owed });
+      rows.push({ start, newBuys, hit, interest, add, withdraw, retired, growth: bal - start - add + withdraw, end: bal, owed });
     }
     rows.stats = stats;
     return rows;
@@ -533,7 +556,7 @@
   // ---------- main render ----------
   let ctx = null;
   function render() {
-    const goal = num("goal"), targetAge = num("targetAge"), age = num("age");
+    const goal = num("goal"), targetAge = Math.round(num("targetAge")), age = Math.round(num("age"));
     const P = num("savings") || 0, annual = num("contrib") || 0, ratePct = num("rate");
     const pp = num("payPct"); payShare = isFinite(pp) ? Math.min(100, Math.max(0, pp)) / 100 : 1;
     const r = (isFinite(ratePct) ? ratePct : 0) / 100;
@@ -549,6 +572,14 @@
     else if (targetAge <= age) err = "Target age needs to be later than your current age.";
     else if (targetAge - age > 90) err = "That's more than 90 years out. Try a closer target age.";
     $("err").textContent = err;
+    // 8. tie the error to the field(s) it's about
+    const badIds = !err ? [] : !(goal > 0) ? ["goal"] : (!(age >= 0) || !(targetAge > 0)) ? ["age", "targetAge"].filter(i => !(num(i) >= 0) || $(i).value === "") : ["age", "targetAge"];
+    ["goal", "age", "targetAge"].forEach(i => {
+      const el = $(i), bad = badIds.includes(i);
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad) el.setAttribute("aria-describedby", "err"); else if (el.getAttribute("aria-describedby") === "err") el.removeAttribute("aria-describedby");
+    });
+    announce(err || null);
     if (err) { clearOutputs(); save(); return; }
 
     const years = Math.round(targetAge - age);
@@ -557,7 +588,7 @@
     const base = simulate(P, annual, r, years, null);
     const final = rows[rows.length - 1].end, baseFinal = base[base.length - 1].end;
     const gap = goal - final;
-    const need = neededAnnual(P, goal, r, years, buckets);
+    const need = Math.ceil(neededAnnual(P, goal, r, years, buckets)); // round up so saving the shown amount really reaches the goal
     const capYears = Math.max(years, 110 - age);
     const longBuckets = buckets.concat(Array.from({ length: Math.max(0, capYears - years) }, () => []));
     const hitWith = yearsToGoal(P, annual, r, goal, capYears, longBuckets);
@@ -647,10 +678,25 @@
 
     // extend past the target age until the goal is reached (or age 100 if it never is)
     const showYears = gap > 0 ? (hitWith != null ? hitWith : Math.max(years, Math.min(capYears, 100 - age))) : years;
-    const shown = showYears > years ? simulate(P, annual, r, showYears, longBuckets) : rows;
-    const baseShown = showYears > years ? simulate(P, annual, r, showYears, null) : base;
+    let shown = showYears > years ? simulate(P, annual, r, showYears, longBuckets) : rows;
+    let baseShown = showYears > years ? simulate(P, annual, r, showYears, null) : base;
+    // Goal reached but purchases still owed: stop saving and use 4% withdrawals to pay them off.
+    let payoff = null;
+    const lastShown = shown[shown.length - 1];
+    if (lastShown.end >= goal && lastShown.owed > 0.5) {
+      const cap = Math.max(showYears + 1, 100 - age);
+      const all = simulate(P, annual, r, cap, longBuckets.concat(Array.from({ length: Math.max(0, cap - longBuckets.length) }, () => [])), showYears);
+      const done = all.findIndex((x, i) => i >= showYears && x.owed <= 0.5);
+      shown = all.slice(0, done >= 0 ? done + 1 : cap);
+      baseShown = simulate(P, annual, r, shown.length, null);
+      payoff = { owedAtGoal: lastShown.owed, startAge: age + showYears, endAge: done >= 0 ? age + done + 1 : null, left: shown[shown.length - 1].end };
+    }
     const note = $("chartNote");
-    if (showYears > years) {
+    if (payoff) {
+      note.style.visibility = "visible";
+      note.textContent = "You reach your goal at age " + payoff.startAge + " but still owe " + fmt(payoff.owedAtGoal) + " on purchases. With saving stopped and 4% a year withdrawn to pay it off, " +
+        (payoff.endAge ? "it's paid off by age " + payoff.endAge + ", leaving " + fmt(payoff.left) + "." : "it still isn't paid off by 100.");
+    } else if (showYears > years) {
       note.style.visibility = "visible";
       note.textContent = hitWith != null
         ? "You don't reach your goal by " + targetAge + ", so the chart keeps going until you do, at age " + (age + hitWith) + " (" + fmtMY(addYears(TODAY, hitWith)) + ")."
@@ -659,25 +705,35 @@
 
     // table
     $("tbody").innerHTML = shown.map((row, i) => {
-      const a = age + i + 1, below = row.end < goal, end = addYears(TODAY, i + 1), last = i === years - 1, past = i >= years, hitRow = past && i === shown.length - 1 && !below;
+      const a = age + i + 1, below = row.end < goal, end = addYears(TODAY, i + 1), last = i === years - 1, past = i >= years, hitRow = i === showYears - 1 && i >= years - (gap <= 0 ? 0 : 0) && !below && (past || payoff);
       const what = (i < years && names[i].length ? names[i].map(esc).join(", ") : (row.hit > 0 ? "carried over" : "")) + (row.interest > 0.5 ? (row.hit > 0 || (names[i] || []).length ? " · " : "") + "incl. " + fmt(row.interest) + " interest" : "");
       return `<tr class="${below ? "below" : "above"}${last ? " target" : ""}${past ? " past" : ""}">
-        <td>${a}${last ? " ★" : ""}${hitRow ? " ✓" : ""}<span class="d">${fmtMY(end)}${past ? " · after target" : ""}</span></td>
-        <td><span class="badge ${below ? "below" : "above"}">${below ? "▼ Below goal" : "✓ At goal"}</span></td>
+        <th scope="row" style="font-weight:inherit">${a}${last ? '<span aria-hidden="true"> ★</span><span class="sr-only"> (target age)</span>' : ""}${hitRow ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (goal reached)</span>' : ""}<span class="d">${fmtMY(end)}${row.retired ? " · paying off" : past ? " · after target" : ""}</span></th>
+        <td><span class="badge ${below ? "below" : "above"}"><span aria-hidden="true">${below ? "▼" : "✓"} </span>${below ? "Below goal" : "At goal"}</span></td>
         <td>${fmt(row.start)}</td>
-        <td class="${row.hit > 0 ? "hit" : ""}">${row.hit > 0 ? "−" + fmt(row.hit) : "–"}${what ? `<span class="d">${what}</span>` : ""}</td>
-        <td>${fmt(row.add)}</td><td>${fmt(row.growth)}</td>
+        <td class="${row.hit > 0 ? "hit" : ""}">${row.hit > 0 ? "−" + fmt(row.hit) : "–"}${what || row.retired ? `<span class="d">${row.retired ? "from 4% withdrawals" + (row.interest > 0.5 ? " · incl. " + fmt(row.interest) + " interest" : "") : what}</span>` : ""}</td>
+        <td>${row.retired ? "$0<span class=\"d\">withdrew " + fmt(row.withdraw) + "</span>" : fmt(row.add)}</td><td>${fmt(row.growth)}</td>
         <td class="bal">${fmt(row.end)}</td><td>${fmt(row.end * 0.04)}</td>
         <td>${Math.round(row.end / goal * 100)}%</td></tr>`;
     }).join("");
 
-    ctx = { rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
+    $("tCaption").textContent = "Year-by-year growth from age " + (age + 1) + " to " + (age + shown.length) + ". Your target age is " + targetAge + ".";
+    ctx = { payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
     $("lgGhost").style.display = spent > 0 ? "" : "none";
     $("lgBuy").style.display = purchases.some(p => p.on !== false) ? "" : "none";
     $("lgOff").style.display = purchases.some(p => p.on === false) ? "" : "none";
     $("dragHint").style.display = purchases.length ? "" : "none";
     drawChart();
     save();
+    announce($("vTitle").textContent);
+  }
+  // Screen reader announcements, debounced so typing doesn't read out every keystroke.
+  let annT = null, lastAnn = "";
+  function announce(msg, now) {
+    if (msg == null) return;
+    clearTimeout(annT);
+    const go = () => { if (msg !== lastAnn || now) { lastAnn = msg; $("srStatus").textContent = msg; } };
+    if (now) go(); else annT = setTimeout(go, 900);
   }
   function lastHitIndex(rows) { let j = -1; rows.forEach((r, i) => { if (r.hit > 0) j = i; }); return j; }
 
@@ -695,7 +751,7 @@
     const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
     return (f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10) * p;
   }
-  let drag = null, lastTap = { id: null, t: 0 }, editing = null, laneCache = null, yCache = null;
+  let drag = null, lastTap = { id: null, t: 0 }, editing = null, laneCache = null, yCache = null, kbYear = 0;
   function drawChart() {
     if (!ctx) return;
     const { rows, base, age, goal, years, showGhost } = ctx;
@@ -748,7 +804,8 @@
     const gap = n > 40 ? 1 : 2, bw = Math.max(1, step - gap);
     const baseY = m.t + ih;
 
-    let s = `<svg xmlns="${ns}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected balance by age versus goal, with purchases">`;
+    let s = `<svg xmlns="${ns}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Chart of your balance by age. ${esc(ctx.chartSummary || "")} The year-by-year table below has every number.">`;
+    s += `<defs><pattern id="hatchBad" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect class="hatch-bg" width="6" height="6"/><line class="hatch-ln" x1="1" y1="0" x2="1" y2="6" stroke-width="2"/></pattern></defs>`;
     for (let i = 0; i <= 4; i++) {
       const v = yMax * i / 4, yy = y(v);
       s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="${i ? "var(--grid)" : "var(--axis)"}" stroke-width="1"/>`;
@@ -773,6 +830,14 @@
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
     s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${fmtShort(goal).length * 7 + 40}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
     s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600" pointer-events="none">Goal ${fmtShort(goal)}</text>`;
+    if (ctx.payoffFrom != null) {
+      const px0 = m.l + ctx.payoffFrom * step;
+      s += `<rect x="${px0}" y="${m.t}" width="${W - m.r - px0}" height="${ih}" fill="var(--buy)" opacity=".07" pointer-events="none"/>`;
+      s += `<line x1="${px0}" x2="${px0}" y1="${m.t}" y2="${baseY}" stroke="var(--buy)" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>`;
+      const lbl = "Paying off with 4%", lw = lbl.length * 6.3 + 12, lx = Math.min(W - m.r - lw, px0 + 6);
+      s += `<rect x="${lx}" y="${m.t + 22}" width="${lw}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
+      s += `<text x="${lx + 6}" y="${m.t + 34}" style="fill:var(--buy);font-weight:600" pointer-events="none">${lbl}</text>`;
+    }
     if (n > years) {
       const tx = m.l + years * step;
       s += `<rect x="${tx}" y="${m.t}" width="${W - m.r - tx}" height="${ih}" fill="var(--ink)" opacity=".035" pointer-events="none"/>`;
@@ -782,7 +847,7 @@
       s += `<text x="${lx + 6}" y="${m.t + 14}" style="fill:var(--accent);font-weight:600" pointer-events="none">${lbl}</text>`;
     }
     s += `<rect id="hoverBox" x="0" y="${m.t}" width="${step}" height="${ih}" fill="var(--ink)" opacity="0" pointer-events="none"/>`;
-    s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+    s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" tabindex="0" role="slider" aria-label="Year-by-year balance. Use left and right arrows to step through years." aria-valuemin="${age + 1}" aria-valuemax="${age + n}" aria-valuenow="${age + 1 + Math.min(kbYear, n - 1)}"/>`;
     if (lanes) {
       s += `<rect x="${m.l}" y="${baseY + 4}" width="${iw}" height="${laneH - 6}" rx="6" fill="var(--buy-tint)" opacity=".6" pointer-events="none"/>`;
       tags.forEach(t => {
@@ -796,13 +861,14 @@
           <rect x="${t.left}" y="${ty}" width="${t.w}" height="20" rx="10" fill="var(--surface)" stroke="${col}" stroke-width="2"${t.off ? ' stroke-dasharray="4 3"' : ""}/>
           <text x="${t.left + 16 + (t.w - 16) / 2}" y="${ty + 14}" text-anchor="middle"${t.off ? ' style="fill:var(--ink-2);text-decoration:line-through"' : ""}>${esc(t.label)}</text></g>`;
         s += `<g class="chk${t.off ? " off" : ""}" data-id="${id}" role="checkbox" aria-checked="${!t.off}" tabindex="0" aria-label="Count ${esc(t.p.name)}">
-          <rect x="${t.left + 1}" y="${ty - 2}" width="24" height="24" fill="transparent"/>
+          <rect x="${t.left - 4}" y="${ty - 2}" width="30" height="24" fill="transparent"/>
           <rect class="box" x="${t.left + 7}" y="${ty + 4.5}" width="11" height="11" rx="3" fill="${t.off ? "var(--surface)" : "var(--buy)"}" stroke="${t.off ? "var(--ink-2)" : "var(--buy)"}" stroke-width="1.5"/>
           ${t.off ? "" : `<path d="M${t.left + 9.5},${ty + 10} l2.2,2.3 l4,-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`;
       });
     }
     s += `</svg>`;
 
+    const hadFocus = document.activeElement && document.activeElement.id === "hit";
     const old = box.querySelector("svg"); if (old) old.remove();
     box.insertAdjacentHTML("beforeend", s);
     const svg = box.querySelector("svg"), tip = $("tip"), hb = svg.getElementById("hoverBox");
@@ -812,18 +878,15 @@
     // bar hover: highlight a column band, keep every bar its real color, tooltip beside the bar
     const hit = svg.getElementById("hit");
     const hideHover = () => { tip.style.opacity = 0; hb.setAttribute("opacity", 0); };
-    hit.addEventListener("pointermove", ev => {
-      if (drag) return;
+    const showYear = i => {
       const rect = svg.getBoundingClientRect(), sc = scaleOf();
-      const px = (ev.clientX - rect.left) * sc;
-      const i = Math.min(n - 1, Math.max(0, Math.floor((px - m.l) / step)));
       const d = rows[i], below = d.end < goal;
       hb.setAttribute("x", m.l + i * step); hb.setAttribute("opacity", 0.06);
       tip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Age ${age + i + 1} · ${fmtMY(addYears(TODAY, i + 1))}${i >= years ? " · after target" : ""} · <span style="color:${below ? "var(--bad-ink)" : "var(--good-ink)"}">${below ? "▼ Below goal" : "✓ At goal"}</span></div>
         <div class="row"><span>End balance</span><span>${fmt(d.end)}</span></div>
         ${showGhost ? `<div class="row"><span>Without purchases</span><span>${fmt(base[i].end)}</span></div>` : ""}
         ${d.hit > 0 ? `<div class="row"><span>Lost to purchases</span><span>−${fmt(d.hit)}</span></div>` : ""}
-        <div class="row"><span>You added</span><span>${fmt(d.add)}</span></div>
+        ${d.retired ? `<div class="row"><span>Withdrew for purchases</span><span>${fmt(d.withdraw)}</span></div>` : `<div class="row"><span>You added</span><span>${fmt(d.add)}</span></div>`}
         <div class="row"><span>Growth</span><span>${fmt(d.growth)}</span></div>
         <div class="row"><span>4% income</span><span>${fmt(d.end * 0.04)}/yr</span></div>
         <div class="row"><span>% of goal</span><span>${Math.round(d.end / goal * 100)}%</span></div>`;
@@ -831,6 +894,31 @@
       const tw = tip.offsetWidth, colL = (m.l + i * step) / sc, colR = (m.l + (i + 1) * step) / sc;
       tip.style.left = (colR + 10 + tw <= rect.width ? colR + 10 : Math.max(0, colL - 10 - tw)) + "px";
       tip.style.top = (m.t / sc) + "px";
+      hit.setAttribute("aria-valuenow", age + i + 1);
+      hit.setAttribute("aria-valuetext", `Age ${age + i + 1}, ${fmtMY(addYears(TODAY, i + 1))}: ${fmt(d.end)}, ${below ? "below" : "at or above"} goal, ${Math.round(d.end / goal * 100)}% of goal${d.hit > 0 ? ", " + fmt(d.hit) + " went to purchases" : ""}.`);
+    };
+    hit.addEventListener("pointermove", ev => {
+      if (drag) return;
+      const rect = svg.getBoundingClientRect(), sc = scaleOf();
+      const px = (ev.clientX - rect.left) * sc;
+      showYear(Math.min(n - 1, Math.max(0, Math.floor((px - m.l) / step))));
+    });
+    hit.addEventListener("focus", () => { kbYear = Math.min(kbYear, n - 1); showYear(kbYear); });
+    hit.addEventListener("blur", hideHover);
+    hit.addEventListener("keydown", ev => {
+      const k = ev.key;
+      let i = Math.min(kbYear, n - 1);
+      if (k === "ArrowRight" || k === "ArrowUp") i++;
+      else if (k === "ArrowLeft" || k === "ArrowDown") i--;
+      else if (k === "Home") i = 0;
+      else if (k === "End") i = n - 1;
+      else if (k === "PageUp") i += 5;
+      else if (k === "PageDown") i -= 5;
+      else if (k === "Escape") { hideHover(); return; }
+      else return;
+      ev.preventDefault();
+      kbYear = Math.max(0, Math.min(n - 1, i));
+      showYear(kbYear);
     });
     hit.addEventListener("pointerleave", () => { if (!drag) hideHover(); });
     hit.addEventListener("pointerup", ev => { if (ev.pointerType !== "mouse") setTimeout(hideHover, 1800); });
@@ -869,6 +957,7 @@
       });
     });
     if (editing) placeEditor();
+    if (hadFocus) { const h = svg.getElementById("hit"); h.focus({ preventScroll: true }); }
   }
 
   function toggleOn(id, refocusChk) {
@@ -995,6 +1084,7 @@
       if (!c.timer) {
         confirmers.forEach(o => o !== c && o.disarm());
         btn.classList.add("armed"); btn.textContent = "Are you sure?";
+        announce(hint.textContent, true);
         cancel.hidden = false; hint.hidden = false;
         c.timer = setTimeout(c.disarm, 6000);
         return;
