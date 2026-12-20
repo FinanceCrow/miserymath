@@ -110,6 +110,8 @@
   .x:hover { background: var(--border); color: var(--ink); }
   .x:focus-visible, .add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hint.warn-text { color: var(--bad-ink); }
+  .or-sep { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); }
+  .or-sep::before, .or-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .debt-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; }
   .apr-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 6px; align-items: center; margin-top: 6px; }
   .apr-row label { margin: 0; font-size: 12px; line-height: 1.3; }
@@ -276,7 +278,10 @@
   .privacy { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-2); text-align: right; }
   .head-actions .toolbar { justify-content: flex-end; }
   @media (max-width: 860px) { .head-actions { align-items: flex-start; max-width: none; } .privacy { text-align: left; } .head-actions .toolbar { justify-content: flex-start; } }
-  .noscript { padding: 14px 20px; font-size: 15px; line-height: 1.5; color: #191919; background: #fbb315; text-align: center; }
+  .ns-line { display: block; margin-top: 14px; }
+  .ns-word { position: relative; display: inline-block; }
+  .beloved { position: absolute; left: 88%; bottom: 72%; white-space: nowrap; font-size: 11px; font-style: italic; font-weight: 700; color: #5326c9; transform: rotate(-10deg); transform-origin: left bottom; pointer-events: none; }
+  .noscript { padding: 18px 20px 14px; font-size: 15px; line-height: 1.5; color: #191919; background: #fbb315; text-align: center; }
   .clear { width: 100%; padding: 9px; font: inherit; font-size: 14px; font-weight: 600; color: var(--bad-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 8px; cursor: pointer; }
   .clear:hover { background: var(--bad-tint); }
   .ex-row { margin-bottom: 8px; }
@@ -319,7 +324,7 @@
 </head>
 <body>
 <div class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></div>
-<noscript><div class="noscript"><b>This calculator needs JavaScript, and it looks like it's turned off.</b> Nothing will calculate until it's on. NoScript users (awesome!): this page runs entirely in your browser and sends nothing anywhere, so it's safe to allow it.</div></noscript>
+<noscript><div class="noscript"><b>This calculator needs JavaScript, and it looks like it's turned off.</b> Nothing will calculate until it's on.<span class="ns-line"><span class="ns-word">NoScript<span class="beloved">my beloved</span></span> users: this page runs entirely in your browser and does not upload anything you input. Your config is saved in localStorage.</span></div></noscript>
 <div class="share-bar" id="shareBar" hidden>
   <span><b>Viewing a shared scenario.</b> Changes aren't saved until you keep it.</span>
   <span class="share-bar-btns"><button type="button" id="shareKeep">Keep it</button><button type="button" id="shareBack">Back to mine</button></span>
@@ -359,6 +364,10 @@
         <div class="step-label">1 · Your goal</div>
         <label for="goal">Retirement nest egg goal</label>
         <div class="field has-pre"><span class="pre">$</span><input id="goal" class="money" type="text" inputmode="numeric" value="1,500,000"></div>
+        <div class="or-sep" aria-hidden="true"><span>OR</span></div>
+        <label for="income">Desired monthly income in retirement</label>
+        <div class="field has-pre"><span class="pre">$</span><input id="income" class="money" type="text" inputmode="numeric" value="5,000"></div>
+        <div class="hint" id="incomeHint">This is 4% of the portfolio goal a year, following the 4% rule for a 30-year retirement.</div>
         <label for="targetAge">Age you want to get there</label>
         <div class="field"><input id="targetAge" type="number" min="1" max="110" step="1" value="60"></div>
       </div>
@@ -404,7 +413,7 @@
     <section class="main">
       <div class="tiles">
         <div class="tile">
-          <div class="k">Your goal pays (4% rule)</div>
+          <div class="k" id="tGoalIncomeK">Your goal pays (4% rule)</div>
           <div class="v" id="tGoalIncome">–</div>
           <div class="s" id="tGoalMonthly">–</div>
         </div>
@@ -489,7 +498,7 @@
 
   <footer class="site-foot">
     <h2>How the math works</h2>
-    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. "Die with $0" spends your balance down in equal monthly amounts so it reaches exactly $0 at the age you pick, assuming the same steady return; "stop working at" is the earliest age your balance could cover your goal's 4% income until then, plus any purchases still to come. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
+    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Your goal and desired monthly income are linked: normally the income is 4% of the goal a year; with "Die with $0" on, it's what the goal pays each month from your target age until it runs out. "Die with $0" spends your balance down in equal monthly amounts so it reaches exactly $0 at the age you pick, assuming the same steady return; "stop working at" is the earliest age your balance could cover your desired income until then, plus any purchases still to come. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
     <h2>Use it offline</h2>
     <p>If you'd like to use this page offline, just save it (Ctrl+S, or Cmd+S on a Mac) and open the saved HTML file in your favorite browser. Your numbers are kept separately for the saved copy.</p>
     <section class="big-disclaimer" aria-label="Disclaimer">
@@ -497,7 +506,7 @@
       <p class="shout-2">NOT FINANCIAL ADVICE. FOR EDUCATIONAL PURPOSES ONLY.</p>
       <p>Nothing on this site is financial, investment, tax or legal advice, and it isn't a recommendation to buy, sell or do anything with your money. Talk to a qualified financial professional before making decisions about your finances.</p>
       <p>This toy does not take into account many important factors such as inflation, yearly raises, variable rates, sequence of returns risk, taxes, fees, employer matching, Social Security, and many other complicating factors. The only thing that this site exists to do is to show the incredible impact of compounding returns, and how much a $10,000 purchase early on in your life really costs you.</p>
-      <p>If you have only one take away from this website, make it this: <b>delay and minimize every expense as much as you possibly can.</b> The impact of a few years wait on a large expense is very powerful.</p>
+      <p>If you have only one take away from this website, make it this: <b>If you are young, delay and minimize every expense as much as you possibly can.</b> The impact of a few years wait on a large expense is very powerful.</p>
     </section>
     <p class="copyright">Copyright © 2026 CrowTechIndustries lololol</p>
   </footer>
@@ -506,7 +515,7 @@
 <script>
 {
   const $ = id => document.getElementById(id);
-  const ids = ["goal", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "payPct", "lifeAge"];
+  const ids = ["goal", "income", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "payPct", "lifeAge"];
   let payShare = 1, goalNow = Infinity;
   const exampleInputs = Object.fromEntries(ids.map(i => [i, $(i).value]));
 
@@ -799,7 +808,33 @@
 
   // ---------- main render ----------
   let ctx = null;
+  // Goal and desired monthly income always agree. Normally income = 4% of the goal a year.
+  // With "Die with $0" on, income = what the goal pays each month from your target age
+  // until it runs out at the age you plan to live to.
+  let lastEdit = "goal";
+  document.addEventListener("input", e => { if (e.target.id === "goal" || e.target.id === "income") lastEdit = e.target.id; }, true);
+  function incomeRule() {
+    const tA = Math.round(num("targetAge")), la = Math.round(num("lifeAge")), lifeAge = la >= 1 && la <= 120 ? la : 90;
+    const rp = num("rate"), mr = Math.pow(1 + (isFinite(rp) ? rp : 0) / 100, 1 / 12) - 1;
+    const months = (lifeAge - tA) * 12;
+    if ($("dieZero").checked && tA > 0 && months > 0) {
+      const f = mr === 0 ? 1 / months : mr / (1 - Math.pow(1 + mr, -months));   // monthly income per $1 of goal
+      return { perDollar: f, dz: true, tA, lifeAge };
+    }
+    return { perDollar: 0.04 / 12, dz: false, tA, lifeAge };
+  }
+  function syncGoalIncome() {
+    const rule = incomeRule(), gEl = $("goal"), iEl = $("income");
+    const show = (el, v) => { if (document.activeElement !== el) el.value = v > 0 ? Math.round(v).toLocaleString("en-US") : ""; };
+    if (lastEdit === "income") { const inc = toNum(iEl.value); if (inc > 0) show(gEl, inc / rule.perDollar); else if (iEl.value === "") gEl.value = ""; }
+    else { const g = toNum(gEl.value); if (g > 0) show(iEl, g * rule.perDollar); else if (gEl.value === "") iEl.value = ""; }
+    $("incomeHint").textContent = rule.dz
+      ? "With Die with $0 on, this is what your goal pays each month from " + rule.tA + " until it runs out at " + rule.lifeAge + "."
+      : "This is 4% of the portfolio goal a year, following the 4% rule for a 30-year retirement.";
+    return rule;
+  }
   function render() {
+    const rule = syncGoalIncome();
     const goal = num("goal"), targetAge = Math.round(num("targetAge")), age = Math.round(num("age"));
     const P = num("savings") || 0, annual = num("contrib") || 0, ratePct = num("rate");
     goalNow = goal > 0 ? goal : Infinity;
@@ -807,9 +842,10 @@
     const pp = num("payPct"); payShare = isFinite(pp) ? Math.min(100, Math.max(0, pp)) / 100 : 1;
     const r = (isFinite(ratePct) ? ratePct : 0) / 100;
 
+    $("tGoalIncomeK").textContent = rule.dz ? "Your goal pays (Die with $0)" : "Your goal pays (4% rule)";
     if (goal > 0) {
-      $("tGoalIncome").textContent = fmt(goal * 0.04) + "/yr";
-      $("tGoalMonthly").textContent = "≈ " + fmt(goal * 0.04 / 12) + " a month";
+      $("tGoalIncome").textContent = fmt(goal * rule.perDollar * 12) + "/yr";
+      $("tGoalMonthly").textContent = "≈ " + fmt(goal * rule.perDollar) + " a month" + (rule.dz ? ", until it runs out at " + rule.lifeAge : "");
     } else { $("tGoalIncome").textContent = "–"; $("tGoalMonthly").textContent = "Enter a goal"; }
 
     let err = "";
@@ -1028,7 +1064,7 @@
         dz.spendBase = bB != null ? pmtFor(bB, nYears * 12) * 12 : null;
       }
       // earliest age you could stop saving and still spend the goal's 4% income until lifeAge
-      const want = goal * 0.04 / 12;
+      const want = goal * rule.perDollar;   // your desired monthly income
       const long = simulate(P, annual, r, Math.max(1, Math.min(capYears, lifeAge - age)), longBuckets);
       const flat = longBuckets.flat();
       const laterCost = i => flat.reduce((t, q) => q.mi >= 12 * (i + 1) ? t + q.amount * Math.pow(1 + mr, -(q.mi - 12 * (i + 1))) : t, 0);   // purchases still to come after you stop
@@ -1087,8 +1123,8 @@
       $("dzRetireK").textContent = "Or stop working at";
       if (dz.retireAge != null) {
         $("dzRetire").textContent = "Age " + dz.retireAge;
-        $("dzRetireS").textContent = "and still spend " + fmt(goal * 0.04) + "/yr (your goal's 4% income) until " + dz.lifeAge + (spent > 0 ? ", plus pay for the purchases still to come" : "") + (dz.retireAge < targetAge ? ": " + fy(targetAge - dz.retireAge) + " earlier than " + targetAge : dz.retireAge > targetAge ? ": " + fy(dz.retireAge - targetAge) + " later than " + targetAge : "");
-      } else { $("dzRetire").textContent = "Never"; $("dzRetireS").textContent = "Your savings can't cover " + fmt(goal * 0.04) + "/yr until " + dz.lifeAge + "."; }
+        $("dzRetireS").textContent = "and still spend " + fmt(goal * rule.perDollar * 12) + "/yr (your desired income) until " + dz.lifeAge + (spent > 0 ? ", plus pay for the purchases still to come" : "") + (dz.retireAge < targetAge ? ": " + fy(targetAge - dz.retireAge) + " earlier than " + targetAge : dz.retireAge > targetAge ? ": " + fy(dz.retireAge - targetAge) + " later than " + targetAge : "");
+      } else { $("dzRetire").textContent = "Never"; $("dzRetireS").textContent = "Your savings can't cover " + fmt(goal * rule.perDollar * 12) + "/yr until " + dz.lifeAge + "."; }
       if (dz.spend && dz.spendBase != null && spent > 0) {
         $("dzCost").textContent = "−" + fmt(Math.max(0, dz.spendBase - dz.spend)) + "/yr";
         $("dzCostS").textContent = "less to spend every year of retirement than without your purchases (" + fmt(dz.spendBase) + "/yr)";
@@ -1617,11 +1653,13 @@
   }
   twoClick("openExample", "exampleCancel", "exampleHint", "Open example", () => {
     ids.forEach(i => { $(i).value = exampleInputs[i]; });
+    lastEdit = "goal"; $("dieZero").checked = false; $("showBand").checked = false;
     purchases = defaults(); isSample = true;
     renderList(); render();
   });
   twoClick("clearAll", "clearCancel", "clearHint", "Clear everything", () => {
     ids.forEach(i => { $(i).value = ""; });
+    lastEdit = "goal";
     purchases = []; isSample = false;
     renderList(); render();
     $("goal").focus();
@@ -1700,7 +1738,7 @@
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 80); });
 
   // ---------- persistence ----------
-  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked, dieZero: $("dieZero").checked });
+  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked, dieZero: $("dieZero").checked, lastEdit });
   $("showBand").addEventListener("change", render);
   $("dieZero").addEventListener("change", render);
   let sharedView = false;
@@ -1708,7 +1746,7 @@
 
   function applyState(d) {
     if (d && d.inputs) ids.forEach(i => { if (typeof d.inputs[i] === "string") $(i).value = d.inputs[i]; });
-    if (d) { $("showBand").checked = !!d.showBand; $("dieZero").checked = !!d.dieZero; }
+    if (d) { $("showBand").checked = !!d.showBand; $("dieZero").checked = !!d.dieZero; lastEdit = d.lastEdit === "income" ? "income" : "goal"; }
     if (d && Array.isArray(d.purchases)) {
       purchases = d.purchases.filter(p => p && typeof p === "object").map(p => ({ id: seq++, name: String(p.name ?? ""), amount: +p.amount || 0, apr: Math.max(0, +p.apr || 0), on: p.on !== false, rep: !!p.rep, every: Math.max(1, Math.round(+p.every || 1)), unit: ["d", "m", "y"].includes(p.unit) ? p.unit : "y", times: Math.max(1, Math.min(MAX_TIMES, Math.round(+p.times || 2))), stopYear: +p.stopYear >= 1900 && +p.stopYear <= 2300 ? Math.round(+p.stopYear) : null, date: parseD(p.date) ? p.date : iso(TODAY) }));
       isSample = !!d.isSample;
@@ -1722,7 +1760,7 @@
   const b64e = str => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(c => { bin += String.fromCharCode(c); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64d = code => { const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
   function shareCode() {
-    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0, z: $("dieZero").checked ? 1 : 0,
+    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0, z: $("dieZero").checked ? 1 : 0, e: lastEdit === "income" ? 1 : 0,
       p: purchases.map(p => [p.name, p.amount, p.apr || 0, p.on === false ? 0 : 1, p.date, p.rep ? 1 : 0, p.every || 1, p.unit || "y", p.times || 1, p.stopYear || 0]) };
     return b64e(JSON.stringify(o));
   }
@@ -1735,7 +1773,7 @@
       const move = ds => { const d = parseD(ds); return d ? iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift)) : ds; };
       const inputs = {}; ids.forEach(i => { if (typeof o.i[i] === "string") inputs[i] = o.i[i].slice(0, 20); });
       const pur = (Array.isArray(o.p) ? o.p : []).slice(0, 100).map(a => ({ name: String(a[0] ?? "").slice(0, 60), amount: +a[1] || 0, apr: +a[2] || 0, on: a[3] !== 0, date: move(String(a[4] ?? "")), rep: a[5] === 1, every: +a[6] || 1, unit: a[7], times: +a[8] || 1, stopYear: +a[9] ? +a[9] + Math.round(shift / 365.25) : null }));
-      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1, dieZero: o.z === 1 };
+      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1, dieZero: o.z === 1, lastEdit: o.e === 1 ? "income" : "goal" };
     } catch (e) { return null; }
   }
   function enterShared(d) {
