@@ -545,7 +545,11 @@
   const $ = id => document.getElementById(id);
   const ids = ["goal", "income", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "infl", "payPct", "lifeAge"];
   let payShare = 1, goalNow = Infinity, inflNow = 0, raiseNow = true;
-  const exampleInputs = Object.fromEntries(ids.map(i => [i, $(i).value]));
+  // Some browsers (Firefox especially) refill fields after a reload by their position on the page,
+  // which puts old values in the wrong box when a field is added. Use the values written in the page instead.
+  ids.forEach(i => { $(i).value = $(i).defaultValue; $(i).setAttribute("autocomplete", "off"); });
+  ["raiseSav", "showBand", "dieZero", "futureView"].forEach(i => { $(i).checked = $(i).defaultChecked; $(i).setAttribute("autocomplete", "off"); });
+  const exampleInputs = Object.fromEntries(ids.map(i => [i, $(i).defaultValue]));
 
   // ---------- formatting ----------
   const fmt = n => (n < 0 ? "-$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
