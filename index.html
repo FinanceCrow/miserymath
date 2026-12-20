@@ -128,6 +128,7 @@
   .x:hover { background: var(--border); color: var(--ink); }
   .x:focus-visible, .add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hint.warn-text { color: var(--bad-ink); }
+  .infl-opt { margin-top: 8px; color: var(--ink); }
   .or-sep { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); }
   .or-sep::before, .or-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .debt-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; }
@@ -415,7 +416,11 @@
         <div class="hint">Deposited in 12 equal monthly chunks.</div>
         <label for="rate">Expected annual return</label>
         <div class="field has-suf"><input id="rate" type="number" step="0.1" value="7"><span class="suf">%</span></div>
-        <div class="hint">Long-run stock-heavy portfolios are often modeled at 5–7% after inflation.</div>
+        <div class="hint">Before inflation. Long-run stock-heavy portfolios are often modeled at about 7–10% before inflation (5–7% after).</div>
+        <label for="infl">Inflation</label>
+        <div class="field has-suf"><input id="infl" type="number" step="0.1" min="0" max="20" value="3"><span class="suf">%</span></div>
+        <div class="hint">Your goal, purchases and windfalls are in today's dollars; prices grow by this each year. Use 0% if your return above is already after inflation.</div>
+        <label class="rep-toggle infl-opt"><input type="checkbox" id="raiseSav" checked> Raise my savings with inflation each year</label>
       </div>
 
       <div class="step">
@@ -488,6 +493,7 @@
         <div class="chart-opts">
           <label class="band-toggle"><input type="checkbox" id="showBand"> Show strong / weak markets</label>
           <label class="band-toggle"><input type="checkbox" id="dieZero"> Die with $0</label>
+          <label class="band-toggle"><input type="checkbox" id="futureView"> Show future dollars</label>
           <label class="life-age" id="lifeWrap" hidden>plan to live to <input type="number" id="lifeAge" min="1" max="120" step="1" value="90" aria-label="Age you plan to live to"></label>
         </div>
         <div class="chart-note" id="chartNote"></div>
@@ -520,14 +526,14 @@
 
   <footer class="site-foot">
     <h2>How the math works</h2>
-    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Your goal and desired monthly income are linked: normally the income is 4% of the goal a year; with "Die with $0" on, it's what the goal pays each month from your target age until it runs out. "Die with $0" spends your balance down in equal monthly amounts so it reaches exactly $0 at the age you pick, assuming the same steady return; "stop working at" is the earliest age your balance could cover your desired income until then, plus any purchases still to come. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</p>
+    <p>Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Your goal and desired monthly income are linked: normally the income is 4% of the goal a year; with "Die with $0" on, it's what the goal pays each month from your target age until it runs out. "Die with $0" spends your balance down in equal monthly amounts so it reaches exactly $0 at the age you pick, assuming the same steady return; "stop working at" is the earliest age your balance could cover your desired income until then, plus any purchases still to come. Inflation: prices rise by your inflation rate every year, so each purchase costs more in the year you make it (a $20,000 car 10 years from now at 3% costs about $26,900 then). Your savings rise by the same rate each year when "raise my savings" is on. Everything is shown in today's dollars, meaning what the money would buy now, unless you tick "Show future dollars", which shows the actual dollar amounts you'd see on your statement in each year. Die with $0 and the goal-to-income link use your return after inflation, so the income they give keeps the same buying power every year. Figures ignore taxes and fees. Not financial advice.</p>
     <h2>Use it offline</h2>
     <p>If you'd like to use this page offline, just save it (Ctrl+S, or Cmd+S on a Mac) and open the saved HTML file in your favorite browser. Your numbers are kept separately for the saved copy.</p>
     <section class="big-disclaimer" aria-label="Disclaimer">
       <p class="shout">DO NOT USE THIS TOOL TO ACTUALLY PLAN YOUR RETIREMENT. THERE ARE MANY BETTER FREE OPTIONS ELSEWHERE.</p>
       <p class="shout-2">NOT FINANCIAL ADVICE. FOR EDUCATIONAL PURPOSES ONLY.</p>
       <p>Nothing on this site is financial, investment, tax or legal advice, and it isn't a recommendation to buy, sell or do anything with your money. Talk to a qualified financial professional before making decisions about your finances.</p>
-      <p>This toy does not take into account many important factors such as inflation, yearly raises, variable rates, sequence of returns risk, taxes, fees, employer matching, Social Security, and many other complicating factors. The only thing that this site exists to do is to show the incredible impact of compounding returns, and how much a $10,000 purchase early on in your life really costs you.</p>
+      <p>This toy does not take into account many important factors such as changing inflation, raises beyond inflation, variable rates, sequence of returns risk, taxes, fees, employer matching, Social Security, and many other complicating factors. The only thing that this site exists to do is to show the incredible impact of compounding returns, and how much a $10,000 purchase early on in your life really costs you.</p>
       <p>If you have only one take away from this website, make it this: <b>If you are young, delay and minimize every expense as much as you possibly can.</b> The impact of a few years wait on a large expense is very powerful.</p>
     </section>
     <p class="copyright">Copyright © 2026 CrowTechIndustries lololol</p>
@@ -537,8 +543,8 @@
 <script>
 {
   const $ = id => document.getElementById(id);
-  const ids = ["goal", "income", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "payPct", "lifeAge"];
-  let payShare = 1, goalNow = Infinity;
+  const ids = ["goal", "income", "targetAge", "age", "savings", "debt", "debtApr", "contrib", "rate", "infl", "payPct", "lifeAge"];
+  let payShare = 1, goalNow = Infinity, inflNow = 0, raiseNow = true;
   const exampleInputs = Object.fromEntries(ids.map(i => [i, $(i).value]));
 
   // ---------- formatting ----------
@@ -751,45 +757,53 @@
   // buy it), then savings (times the pay-off share) pay purchases down, oldest first, and the
   // rest gets invested. From year `retireAt` on, savings stop and 4% of the balance at that
   // point is withdrawn each year (monthly) only as needed to pay off what's still owed.
+  // Runs month by month in future (nominal) dollars, the way real accounts grow:
+  //  - savings rise with inflation each year if "raise my savings" is on
+  //  - purchases, windfalls and the goal are entered in today's dollars, so they cost more later
+  //  - interest on purchases and debt is charged on the dollars actually owed
+  // Every number it reports is converted back to today's dollars, so comparisons with the goal are fair.
   function simulate(P, annual, r, nYears, buckets, retireAt = Infinity) {
-    const m = Math.pow(1 + r, 1 / 12) - 1, perMonth = annual / 12;
+    const m = Math.pow(1 + r, 1 / 12) - 1;
+    const im = Math.pow(1 + inflNow, 1 / 12) - 1;
+    const D = t => Math.pow(1 + im, t);   // price level after t months (1 today)
     const rows = [], stats = {}, flows = [];
     let debts = [], bal = P, draw = 0, hitMonth = P >= goalNow ? 0 : null;
     for (let y = 0; y < nYears; y++) {
-      let newBuys = 0, hit = 0, interest = 0, add = 0, withdraw = 0;
+      const perMonth = annual / 12 * (raiseNow ? Math.pow(1 + inflNow, y) : 1);
+      let newBuys = 0, hit = 0, interest = 0, add = 0, withdraw = 0, windfall = 0;   // in today's dollars
       const retired = y >= retireAt;
       if (y === retireAt) draw = bal * 0.04 / 12;
       const incoming = ((buckets && buckets[y]) || []).slice().sort((a, b) => a.mi - b.mi);
-      let windfall = 0;
       incoming.forEach(q => { if (q.amount < 0) return; const st = stats[q.id] || (stats[q.id] = { interest: 0, paidYear: null, open: 0 }); st.open++; newBuys += q.amount; });
-      const start = bal;
+      const start = bal / D(12 * y);
       for (let k = 0; k < 12; k++) {
-        const t = y * 12 + k;
+        const t = y * 12 + k, dEnd = D(t + 1), price = D(t);
         let windNow = 0;
-        incoming.forEach(q => { if (q.mi !== t) return; if (q.amount < 0) windNow -= q.amount; else debts.push({ id: q.id, bal: q.amount, apr: q.apr, mi: q.mi }); });
-        let pool = retired ? draw : perMonth * payShare;
+        incoming.forEach(q => { if (q.mi !== t) return; if (q.amount < 0) windNow -= q.amount * price; else debts.push({ id: q.id, bal: q.amount * price, apr: q.apr, mi: q.mi }); });
+        let pool = retired ? draw * D(t - 12 * retireAt) : perMonth * payShare;
         for (const d of debts) {
           if (d.bal <= 0) continue;
-          if (d.apr > 0) { const i = d.bal * d.apr / 12; d.bal += i; interest += i; stats[d.id].interest += i; }
+          if (d.apr > 0) { const i = d.bal * d.apr / 12; d.bal += i; interest += i / dEnd; stats[d.id].interest += i / dEnd; }
         }
         for (const d of debts) {
           if (d.bal <= 0 || pool <= 0) continue;
           const pay = Math.min(d.bal, pool);
-          d.bal -= pay; pool -= pay; hit += pay;
+          d.bal -= pay; pool -= pay; hit += pay / dEnd;
           if (d.bal <= 1e-6) { d.bal = 0; stats[d.id].paidYear = y; stats[d.id].open--; }
         }
         if (retired) {
-          const out = draw - pool;
-          bal = bal * (1 + m) - out; withdraw += out; flows.push(-out);
+          const out = (retired ? draw * D(t - 12 * retireAt) : 0) - pool;
+          bal = bal * (1 + m) - out; withdraw += out / dEnd; flows.push(-out);
         } else {
           const invest = perMonth * (1 - payShare) + pool;
-          bal = bal * (1 + m) + invest + windNow; add += invest; windfall += windNow; flows.push(invest + windNow);
+          bal = bal * (1 + m) + invest + windNow; add += invest / dEnd; windfall += windNow / dEnd; flows.push(invest + windNow);
         }
-        if (hitMonth == null && bal >= goalNow) hitMonth = t + 1;
+        if (hitMonth == null && bal >= goalNow * dEnd) hitMonth = t + 1;
         if (debts.length > 64) debts = debts.filter(d => d.bal > 0);
       }
-      const owed = debts.reduce((t, d) => t + d.bal, 0);
-      rows.push({ start, newBuys, hit, interest, add, withdraw, retired, windfall, growth: bal - start - add + withdraw - windfall, end: bal, owed });
+      const dY = D(12 * (y + 1)), end = bal / dY;
+      const owed = debts.reduce((t, d) => t + d.bal, 0) / dY;
+      rows.push({ start, newBuys, hit, interest, add, withdraw, retired, windfall, growth: end - start - add + withdraw - windfall, end, owed });
     }
     Object.values(stats).forEach(st => { if (st.open > 0) st.paidYear = null; });
     rows.stats = stats; rows.hitMonth = hitMonth; rows.flows = flows;
@@ -828,7 +842,7 @@
       }
     }
     const lo = [], hi = [];
-    ends.forEach(a => { const s = Array.from(a).sort((x, y) => x - y); lo.push(Math.max(0, s[Math.floor(PATHS * 0.1)])); hi.push(s[Math.floor(PATHS * 0.9)]); });
+    ends.forEach((a, y) => { const s = Array.from(a).sort((x, y) => x - y), dv = Math.pow(1 + inflNow, y + 1); lo.push(Math.max(0, s[Math.floor(PATHS * 0.1)]) / dv); hi.push(s[Math.floor(PATHS * 0.9)] / dv); });
     return { lo, hi };
   }
 
@@ -841,7 +855,8 @@
   document.addEventListener("input", e => { if (e.target.id === "goal" || e.target.id === "income") lastEdit = e.target.id; }, true);
   function incomeRule() {
     const tA = Math.round(num("targetAge")), la = Math.round(num("lifeAge")), lifeAge = la >= 1 && la <= 120 ? la : 90;
-    const rp = num("rate"), mr = Math.pow(1 + (isFinite(rp) ? rp : 0) / 100, 1 / 12) - 1;
+    const rp = num("rate"), ip = num("infl");
+    const mr = Math.pow((1 + (isFinite(rp) ? rp : 0) / 100) / (1 + (isFinite(ip) ? Math.max(0, ip) : 0) / 100), 1 / 12) - 1;   // after inflation
     const months = (lifeAge - tA) * 12;
     if ($("dieZero").checked && tA > 0 && months > 0) {
       const f = mr === 0 ? 1 / months : mr / (1 - Math.pow(1 + mr, -months));   // monthly income per $1 of goal
@@ -865,6 +880,10 @@
     const P = num("savings") || 0, annual = num("contrib") || 0, ratePct = num("rate");
     goalNow = goal > 0 ? goal : Infinity;
     debtNow = { amount: Math.max(0, num("debt") || 0), apr: Math.max(0, num("debtApr") || 0) / 100 };
+    const iv = num("infl"); inflNow = isFinite(iv) ? Math.max(0, Math.min(50, iv)) / 100 : 0;
+    const future = $("futureView").checked && inflNow > 0;
+    const fvT = yrs => future ? Math.pow(1 + inflNow, yrs) : 1;   // today's dollars -> dollars of that year
+    raiseNow = $("raiseSav").checked;
     const pp = num("payPct"); payShare = isFinite(pp) ? Math.min(100, Math.max(0, pp)) / 100 : 1;
     const r = (isFinite(ratePct) ? ratePct : 0) / 100;
 
@@ -905,16 +924,18 @@
     const targetDate = addYears(TODAY, years);
 
     // tiles
-    $("tProjK").textContent = "Projected at age " + targetAge;
-    $("tProj").textContent = fmtShort(final);
-    $("tProjIncome").textContent = "pays " + fmt(final * 0.04) + "/yr at 4%";
-    $("tGap").textContent = gap > 0 ? fmtShort(gap) + " short" : fmtShort(-gap) + " over";
+    $("tProjK").textContent = "Projected at age " + targetAge + (future ? " (future $)" : "");
+    const fT = fvT(years);
+    $("tProj").textContent = fmtShort(final * fT);
+    $("tProjIncome").textContent = future ? fmtShort(final) + " in today's dollars · pays " + fmt(final * 0.04) + "/yr at 4%" : "pays " + fmt(final * 0.04) + "/yr at 4%";
+    $("tGap").textContent = gap > 0 ? fmtShort(gap * fT) + " short" : fmtShort(-gap * fT) + " over";
     $("tGap").style.color = gap > 0 ? "var(--bad-ink)" : "var(--good-ink)";
     $("tGapPct").textContent = Math.round(final / goal * 100) + "% of goal reached";
     $("tNeeded").textContent = fmt(need);
     $("tNeededS").textContent = need <= annual
       ? "You're saving " + fmt(annual - need) + "/yr more than needed"
       : "≈ " + fmt(need / 12) + "/mo · " + fmt(need - annual) + "/yr more than now";
+    if (raiseNow && inflNow > 0) $("tNeededS").textContent += ", rising with inflation";
 
     // verdict
     const v = $("verdict");
@@ -1075,7 +1096,7 @@
     $("lifeWrap").hidden = !dzOn;
     if (dzOn) {
       const la = Math.round(num("lifeAge")), lifeAge = la >= 1 && la <= 120 ? la : 90;
-      const mr = Math.pow(1 + r, 1 / 12) - 1;
+      const mr = Math.pow((1 + r) / (1 + inflNow), 1 / 12) - 1;   // spend-down is in today's dollars, so use the after-inflation return
       const pmtFor = (B, months) => months <= 0 ? 0 : mr === 0 ? B / months : B * mr / (1 - Math.pow(1 + mr, -months));
       const pvFor = (perMonth, months) => months <= 0 ? 0 : mr === 0 ? perMonth * months : perMonth * (1 - Math.pow(1 + mr, -months)) / mr;
       const S = shown.length, startAge = age + S, nYears = lifeAge - startAge;
@@ -1088,7 +1109,7 @@
         let bal = B; const add = [];
         for (let yy = 0; yy < nYears; yy++) {
           const st = bal;
-          for (let k = 0; k < 12; k++) { bal = bal * (1 + mr) - pmt; flows.push(-pmt); }
+          for (let k = 0; k < 12; k++) { bal = bal * (1 + mr) - pmt; flows.push(-pmt * Math.pow(1 + inflNow, (S * 12 + yy * 12 + k + 1) / 12)); }
           add.push({ start: st, newBuys: 0, hit: 0, interest: 0, add: 0, withdraw: pmt * 12, spend: true, growth: bal - st + pmt * 12, end: Math.max(0, bal), owed: 0 });
         }
         shown = shown.concat(add); shown.flows = flows;
@@ -1106,8 +1127,11 @@
     }
 
     // table
-    $("tbody").innerHTML = shown.map((row, i) => {
-      const a = age + i + 1, below = row.end < goal, end = addYears(TODAY, i + 1), last = i === years - 1, past = i >= years, hitRow = i === showYears - 1 && i >= years - (gap <= 0 ? 0 : 0) && !below && (past || payoff);
+    $("tbody").innerHTML = shown.map((row0, i) => {
+      const f0 = fvT(i), f1 = fvT(i + 1);
+      const row = future ? { ...row0, start: row0.start * f0, end: row0.end * f1, hit: row0.hit * f1, add: row0.add * f1, withdraw: row0.withdraw * f1, windfall: row0.windfall * f1, interest: row0.interest * f1 } : row0;
+      if (future) row.growth = row.end - row.start - row.add + row.withdraw - row.windfall;
+      const a = age + i + 1, below = row0.end < goal, end = addYears(TODAY, i + 1), last = i === years - 1, past = i >= years, hitRow = i === showYears - 1 && i >= years - (gap <= 0 ? 0 : 0) && !below && (past || payoff);
       const what = (i < years && names[i].length ? names[i].map(esc).join(", ") : (row.hit > 0 ? "carried over" : "")) + (row.interest > 0.5 ? (row.hit > 0 || (names[i] || []).length ? " · " : "") + "incl. " + fmt(row.interest) + " interest" : "");
       if (row.spend) return `<tr class="spend past">
         <th scope="row" style="font-weight:inherit">${a}<span class="d">${fmtMY(end)} · spending</span></th>
@@ -1115,7 +1139,7 @@
         <td>${fmt(row.start)}</td><td>–</td>
         <td>$0<span class="d">spent ${fmt(row.withdraw)}</span></td><td>${fmt(row.growth)}</td>
         <td class="bal">${fmt(row.end)}</td><td>–</td>
-        <td>${Math.round(row.end / goal * 100)}%</td></tr>`;
+        <td>${Math.round(row0.end / goal * 100)}%</td></tr>`;
       return `<tr class="${below ? "below" : "above"}${last ? " target" : ""}${past ? " past" : ""}">
         <th scope="row" style="font-weight:inherit">${a}${last ? '<span aria-hidden="true"> ★</span><span class="sr-only"> (target age)</span>' : ""}${hitRow ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (goal reached)</span>' : ""}<span class="d">${fmtMY(end)}${row.retired ? " · paying off" : past ? " · after target" : ""}</span></th>
         <td><span class="badge ${below ? "below" : "above"}"><span aria-hidden="true">${below ? "▼" : "✓"} </span>${below ? "Below goal" : "At goal"}</span></td>
@@ -1123,7 +1147,7 @@
         <td class="${row.hit > 0 ? "hit" : ""}">${row.hit > 0 ? "−" + fmt(row.hit) : row.windfall > 0 ? "" : "–"}${row.windfall > 0 ? `<span class="wind">+${fmt(row.windfall)}</span>` : ""}${what || row.retired ? `<span class="d">${row.retired ? "from 4% withdrawals" + (row.interest > 0.5 ? " · incl. " + fmt(row.interest) + " interest" : "") : what}</span>` : ""}</td>
         <td>${row.retired ? "$0<span class=\"d\">withdrew " + fmt(row.withdraw) + "</span>" : fmt(row.add)}</td><td>${fmt(row.growth)}</td>
         <td class="bal">${fmt(row.end)}</td><td>${fmt(row.end * 0.04)}</td>
-        <td>${Math.round(row.end / goal * 100)}%</td></tr>`;
+        <td>${Math.round(row0.end / goal * 100)}%</td></tr>`;
     }).join("");
 
     let band = null;
@@ -1171,7 +1195,7 @@
     }
     if (window.__checkTableFits) window.__checkTableFits();
     $("tCaption").textContent = "Year-by-year growth from age " + (age + 1) + " to " + (age + shown.length) + ". Your target age is " + targetAge + ".";
-    ctx = { band, spendFrom: dz && dz.spend ? dz.from : null, payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : "") + (dz && dz.spend ? " Die with $0: spend " + fmt(dz.spend) + " a year from " + dz.startAge + " to " + dz.lifeAge + "." : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
+    ctx = { future, fv: fvT, band, spendFrom: dz && dz.spend ? dz.from : null, payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : "") + (dz && dz.spend ? " Die with $0: spend " + fmt(dz.spend) + " a year from " + dz.startAge + " to " + dz.lifeAge + "." : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
     $("lgGhost").style.display = spent > 0 ? "" : "none";
     $("lgBuy").style.display = purchases.some(p => p.on !== false) ? "" : "none";
     $("lgOff").style.display = purchases.some(p => p.on === false) ? "" : "none";
@@ -1208,6 +1232,7 @@
   function drawChart() {
     if (!ctx) return;
     const { rows, base, age, goal, years, showGhost } = ctx;
+    const fv = ctx.fv || (() => 1);   // today's dollars -> future dollars at the end of year i (1 when showing today's dollars)
     const box = $("chart");
     const W = Math.max(320, box.clientWidth);
     const n = rows.length;
@@ -1266,8 +1291,8 @@
     const ih = barsH;
     // keep the scale steady while dragging so bars don't jump
     // the strong-market line can run far above everything else; cap the scale at 2x the main picture and clip it
-    const mainTop = Math.max(goal * 1.1, ...rows.map(d => d.end), ...(showGhost ? base.map(d => d.end) : [0]));
-    const yNew = niceMax(ctx.band ? Math.min(Math.max(...ctx.band.hi), mainTop * 2) : mainTop);
+    const mainTop = Math.max(goal * 1.1 * fv(rows.length), ...rows.map((d, i) => d.end * fv(i + 1)), ...(showGhost ? base.map((d, i) => d.end * fv(i + 1)) : [0]));
+    const yNew = niceMax(ctx.band ? Math.min(Math.max(...ctx.band.hi.map((v, i) => v * fv(i + 1))), mainTop * 2) : mainTop);
     const yMax = dragging && yCache ? Math.max(yCache, yNew) : yNew;
     if (!dragging) yCache = yMax;
     const y = v => m.t + ih - (v / yMax) * ih;
@@ -1283,7 +1308,7 @@
     }
     const every = Math.ceil(n / Math.max(2, Math.floor(iw / 46)));
     rows.forEach((d, i) => {
-      const x = m.l + i * step + gap / 2, top = y(d.end), h = Math.max(0, baseY - top);
+      const x = m.l + i * step + gap / 2, top = y(d.end * fv(i + 1)), h = Math.max(0, baseY - top);
       const rad = Math.min(4, bw / 2, h);
       s += `<path d="M${x},${baseY} V${top + rad} Q${x},${top} ${x + rad},${top} H${x + bw - rad} Q${x + bw},${top} ${x + bw},${top + rad} V${baseY} Z" data-i="${i}" class="bar ${d.spend ? "spend" : d.end < goal ? "bad" : "good"}"/>`;
       if ((n - 1 - i) % every === 0) {   // count back from the last year so spacing stays even
@@ -1294,21 +1319,25 @@
     });
     if (ctx.band) {
       const cx = i => (m.l + i * step + step / 2).toFixed(1);
-      const top = ctx.band.hi.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`), bot = ctx.band.lo.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`);
+      const top = ctx.band.hi.map((v, i) => `${cx(i)},${y(v * fv(i + 1)).toFixed(1)}`), bot = ctx.band.lo.map((v, i) => `${cx(i)},${y(v * fv(i + 1)).toFixed(1)}`);
       s += `<clipPath id="plotClip"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath><g clip-path="url(#plotClip)">`;
       s += `<polygon points="${top.concat(bot.reverse()).join(" ")}" fill="var(--accent)" opacity=".14" pointer-events="none"/>`;
       s += `<polyline points="${top.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
-      s += `<polyline points="${ctx.band.lo.map((v, i) => `${cx(i)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
+      s += `<polyline points="${ctx.band.lo.map((v, i) => `${cx(i)},${y(v * fv(i + 1)).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/>`;
       s += `</g>`;
     }
     if (showGhost) {
-      const pts = base.slice(0, ctx.spendFrom ?? base.length).map((d, i) => `${(m.l + i * step + step / 2).toFixed(1)},${y(d.end).toFixed(1)}`).join(" ");
+      const pts = base.slice(0, ctx.spendFrom ?? base.length).map((d, i) => `${(m.l + i * step + step / 2).toFixed(1)},${y(d.end * fv(i + 1)).toFixed(1)}`).join(" ");
       s += `<polyline points="${pts}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     }
-    const gy = y(goal);
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
-    s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${fmtShort(goal).length * 7 + 40}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
-    s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600" pointer-events="none">Goal ${fmtShort(goal)}</text>`;
+    const gy = y(goal * fv(0));
+    if (ctx.future) {   // in future dollars the goal rises with inflation
+      const gp = [`${m.l},${gy.toFixed(1)}`].concat(rows.map((_, i) => `${(m.l + (i + 1) * step).toFixed(1)},${y(goal * fv(i + 1)).toFixed(1)}`));
+      s += `<polyline points="${gp.join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+    } else s += `<line x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+    const gLabel = "Goal " + fmtShort(goal) + (ctx.future ? " in today's dollars" : "");
+    s += `<rect x="${m.l + 6}" y="${gy - 20}" width="${gLabel.length * 6.6 + 12}" height="16" rx="3" fill="var(--surface)" opacity=".9" pointer-events="none"/>`;
+    s += `<text x="${m.l + 10}" y="${gy - 8}" style="fill:var(--ink);font-weight:600" pointer-events="none">${gLabel}</text>`;
     if (ctx.spendFrom != null) {
       const sx = m.l + ctx.spendFrom * step;
       s += `<line x1="${sx}" x2="${sx}" y1="${m.t}" y2="${baseY}" stroke="var(--spend)" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>`;
@@ -1377,18 +1406,20 @@
     const hideHover = () => { tip.style.opacity = 0; hb.setAttribute("opacity", 0); };
     const showYear = i => {
       const rect = svg.getBoundingClientRect(), sc = scaleOf();
-      const d = rows[i], below = d.end < goal;
+      const d0 = rows[i], below = d0.end < goal, f = fv(i + 1);
+      const d = { ...d0, end: d0.end * f, add: d0.add * f, growth: d0.growth * f, hit: d0.hit * f, withdraw: d0.withdraw * f, windfall: d0.windfall * f };
+      const bi = base[i] ? { end: base[i].end * f } : null;
       hb.setAttribute("x", m.l + i * step); hb.setAttribute("opacity", 0.06);
       tip.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Age ${age + i + 1} · ${fmtMY(addYears(TODAY, i + 1))}${i >= years ? " · after target" : ""} · ${d.spend ? '<span style="color:var(--spend-ink)">Spending it down</span>' : `<span style="color:${below ? "var(--bad-ink)" : "var(--good-ink)"}">${below ? "▼ Below goal" : "✓ At goal"}</span>`}</div>
         <div class="row"><span>End balance</span><span>${fmt(d.end)}</span></div>
-        ${showGhost && base[i] && !d.spend ? `<div class="row"><span>Without purchases</span><span>${fmt(base[i].end)}</span></div>` : ""}
-        ${ctx.band ? `<div class="row"><span>Strong market</span><span>${fmt(ctx.band.hi[i])}</span></div><div class="row"><span>Weak market</span><span>${fmt(ctx.band.lo[i])}</span></div>` : ""}
+        ${showGhost && bi && !d.spend ? `<div class="row"><span>Without purchases</span><span>${fmt(bi.end)}</span></div>` : ""}
+        ${ctx.band ? `<div class="row"><span>Strong market</span><span>${fmt(ctx.band.hi[i] * f)}</span></div><div class="row"><span>Weak market</span><span>${fmt(ctx.band.lo[i] * f)}</span></div>` : ""}
         ${d.hit > 0 ? `<div class="row"><span>Lost to purchases</span><span>−${fmt(d.hit)}</span></div>` : ""}
         ${d.windfall > 0 ? `<div class="row"><span>Windfalls</span><span>+${fmt(d.windfall)}</span></div>` : ""}
         ${d.spend ? `<div class="row"><span>Spent this year</span><span>${fmt(d.withdraw)}</span></div>` : d.retired ? `<div class="row"><span>Withdrew for purchases</span><span>${fmt(d.withdraw)}</span></div>` : `<div class="row"><span>You added</span><span>${fmt(d.add)}</span></div>`}
         <div class="row"><span>Growth</span><span>${fmt(d.growth)}</span></div>
         <div class="row"><span>4% income</span><span>${fmt(d.end * 0.04)}/yr</span></div>
-        <div class="row"><span>% of goal</span><span>${Math.round(d.end / goal * 100)}%</span></div>`;
+        <div class="row"><span>% of goal</span><span>${Math.round(d0.end / goal * 100)}%</span></div>${ctx.future ? '<div class="row"><span>In today\'s dollars</span><span>' + fmt(d0.end) + '</span></div>' : ""}`;
       tip.style.opacity = 1;
       const tw = tip.offsetWidth, colL = (m.l + i * step) / sc, colR = (m.l + (i + 1) * step) / sc;
       tip.style.left = (colR + 10 + tw <= rect.width ? colR + 10 : Math.max(0, colL - 10 - tw)) + "px";
@@ -1697,7 +1728,7 @@
   }
   twoClick("openExample", "exampleCancel", "exampleHint", "Open example", () => {
     ids.forEach(i => { $(i).value = exampleInputs[i]; });
-    lastEdit = "goal"; $("dieZero").checked = false; $("showBand").checked = false;
+    lastEdit = "goal"; $("dieZero").checked = false; $("showBand").checked = false; $("raiseSav").checked = true; $("futureView").checked = false;
     purchases = defaults(); isSample = true;
     renderList(); render();
   });
@@ -1782,15 +1813,17 @@
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 80); });
 
   // ---------- persistence ----------
-  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked, dieZero: $("dieZero").checked, lastEdit });
+  const snap = () => ({ v: 2, inputs: Object.fromEntries(ids.map(i => [i, $(i).value])), purchases, isSample, showBand: $("showBand").checked, dieZero: $("dieZero").checked, lastEdit, raiseSav: $("raiseSav").checked, futureView: $("futureView").checked });
   $("showBand").addEventListener("change", render);
   $("dieZero").addEventListener("change", render);
+  $("raiseSav").addEventListener("change", render);
+  $("futureView").addEventListener("change", render);
   let sharedView = false;
   function save() { if (sharedView) return; try { localStorage.setItem("misery-math", JSON.stringify(snap())); } catch (e) {} }
 
   function applyState(d) {
     if (d && d.inputs) ids.forEach(i => { if (typeof d.inputs[i] === "string") $(i).value = d.inputs[i]; });
-    if (d) { $("showBand").checked = !!d.showBand; $("dieZero").checked = !!d.dieZero; lastEdit = d.lastEdit === "income" ? "income" : "goal"; }
+    if (d) { $("showBand").checked = !!d.showBand; $("dieZero").checked = !!d.dieZero; lastEdit = d.lastEdit === "income" ? "income" : "goal"; $("raiseSav").checked = d.raiseSav !== false; $("futureView").checked = !!d.futureView; }
     if (d && Array.isArray(d.purchases)) {
       purchases = d.purchases.filter(p => p && typeof p === "object").map(p => ({ id: seq++, name: String(p.name ?? ""), amount: +p.amount || 0, apr: Math.max(0, +p.apr || 0), on: p.on !== false, rep: !!p.rep, every: Math.max(1, Math.round(+p.every || 1)), unit: ["d", "m", "y"].includes(p.unit) ? p.unit : "y", times: Math.max(1, Math.min(MAX_TIMES, Math.round(+p.times || 2))), stopYear: +p.stopYear >= 1900 && +p.stopYear <= 2300 ? Math.round(+p.stopYear) : null, date: parseD(p.date) ? p.date : iso(TODAY) }));
       isSample = !!d.isSample;
@@ -1804,7 +1837,7 @@
   const b64e = str => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(c => { bin += String.fromCharCode(c); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64d = code => { const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
   function shareCode() {
-    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0, z: $("dieZero").checked ? 1 : 0, e: lastEdit === "income" ? 1 : 0,
+    const o = { v: 1, a: iso(TODAY), i: Object.fromEntries(ids.map(i => [i, $(i).value])), b: $("showBand").checked ? 1 : 0, z: $("dieZero").checked ? 1 : 0, e: lastEdit === "income" ? 1 : 0, rs: $("raiseSav").checked ? 1 : 0, fv: $("futureView").checked ? 1 : 0,
       p: purchases.map(p => [p.name, p.amount, p.apr || 0, p.on === false ? 0 : 1, p.date, p.rep ? 1 : 0, p.every || 1, p.unit || "y", p.times || 1, p.stopYear || 0]) };
     return b64e(JSON.stringify(o));
   }
@@ -1817,7 +1850,7 @@
       const move = ds => { const d = parseD(ds); return d ? iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift)) : ds; };
       const inputs = {}; ids.forEach(i => { if (typeof o.i[i] === "string") inputs[i] = o.i[i].slice(0, 20); });
       const pur = (Array.isArray(o.p) ? o.p : []).slice(0, 100).map(a => ({ name: String(a[0] ?? "").slice(0, 60), amount: +a[1] || 0, apr: +a[2] || 0, on: a[3] !== 0, date: move(String(a[4] ?? "")), rep: a[5] === 1, every: +a[6] || 1, unit: a[7], times: +a[8] || 1, stopYear: +a[9] ? +a[9] + Math.round(shift / 365.25) : null }));
-      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1, dieZero: o.z === 1, lastEdit: o.e === 1 ? "income" : "goal" };
+      return { inputs, purchases: pur, isSample: false, showBand: o.b === 1, dieZero: o.z === 1, lastEdit: o.e === 1 ? "income" : "goal", raiseSav: o.rs !== 0, futureView: o.fv === 1 };
     } catch (e) { return null; }
   }
   function enterShared(d) {
