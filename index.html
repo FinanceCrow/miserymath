@@ -47,7 +47,7 @@
     margin: 0; background: var(--page); color: var(--ink);
     font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 48px; }
+  .wrap { max-width: 1640px; margin: 0 auto; padding: 28px 20px 48px; }
   header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
   header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
   .head-text { min-width: 0; }
@@ -61,7 +61,7 @@
   @media (max-width: 700px) { .toolbar-msgs { justify-content: flex-start; text-align: left; } }
   header p { margin: 4px 0 0; color: var(--ink-2); }
 
-  .layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: start; }
+  .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: start; }
   @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
@@ -208,16 +208,19 @@
   .tip .row span:last-child { font-variant-numeric: tabular-nums; }
 
   .table-box { position: relative; }
-  .grip { position: absolute; right: 1px; bottom: 1px; width: 18px; height: 18px; cursor: ns-resize; touch-action: none; z-index: 2; border-bottom-right-radius: 7px;
-    background: linear-gradient(135deg, transparent 0 45%, var(--ink-2) 45% 52%, transparent 52% 64%, var(--ink-2) 64% 71%, transparent 71% 83%, var(--ink-2) 83% 90%, transparent 90%); opacity: .6; }
+  .grip { position: relative; display: flex; align-items: center; justify-content: center; height: 16px; margin-top: 2px; cursor: ns-resize; touch-action: none; border-radius: 6px; opacity: .7; }
+  .grip::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--ink-2); opacity: .55; }
+  .grip:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
   .grip:hover, .grip.on { opacity: 1; }
+  .grip.on::before { background: var(--accent); opacity: 1; }
   .grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   body.resizing { cursor: ns-resize; user-select: none; -webkit-user-select: none; }
-  .table-wrap { height: 480px; min-height: 120px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .table-wrap { min-height: 120px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
   th, td { padding: 7px 10px; text-align: right; white-space: nowrap; vertical-align: top; }
   th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
   tbody th { padding: 7px 10px; white-space: nowrap; vertical-align: top; color: inherit; }
+  .table-wrap.fits:not(.sized) { overflow: visible; }
   thead th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border); z-index: 1; }
   tbody tr { border-bottom: 1px solid var(--border); }
   tbody tr:last-child { border-bottom: 0; }
@@ -226,6 +229,7 @@
   tr.below td.bal { color: var(--bad-ink); font-weight: 600; }
   tr.above td.bal { color: var(--good-ink); font-weight: 600; }
   td.hit { color: var(--buy); font-weight: 600; }
+  td:nth-child(4) .d, td:nth-child(5) .d { white-space: normal; min-width: 9em; max-width: 13em; margin-left: auto; }
   td.hit .d { color: var(--ink-2); font-weight: 400; }
   .badge { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
   .badge.below { color: var(--bad-ink); background: var(--bad-tint); }
@@ -270,7 +274,7 @@
     .x { width: 40px; height: 40px; }
     .add { padding: 12px; }
     .buy-row { grid-template-columns: minmax(0, 1fr); }
-    .table-wrap { height: 420px; }
+
   }
 </style>
 </head>
@@ -415,7 +419,7 @@
             <thead><tr><th scope="col">Age</th><th scope="col">Status</th><th scope="col">Start balance</th><th scope="col">Purchases</th><th scope="col">You add</th><th scope="col">Growth</th><th scope="col">End balance</th><th scope="col">4% income</th><th scope="col">% of goal</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
-        </div><div class="grip" id="tableGrip" role="separator" aria-orientation="horizontal" aria-label="Resize table. Use up and down arrows." tabindex="0" title="Drag to resize"></div></div>
+        </div><div class="grip" id="tableGrip" role="separator" aria-orientation="horizontal" aria-label="Resize table. Up and down arrows resize; Enter shows every row." tabindex="0" title="Drag to resize the table. Double-click to show every row."></div></div>
         <div class="foot">Each row is one year starting today. The date under each age is when that year ends. Growth compounds monthly at the equivalent of your annual return; each year's savings, after purchases, go in as 12 equal end-of-month deposits. Until you reach your goal, purchases only reduce what you put in and never pull money out of the existing balance. Your savings pay purchases off oldest first; each purchase charges its interest rate monthly on what's still owed, starting the month you buy it. If you reach your goal while still owing on purchases, saving stops and 4% of your balance a year is withdrawn to pay them off. The 4% rule assumes you withdraw 4% of the balance in year one of retirement. Repeating purchases happen every set number of days, months or years, as many times as you choose. "Extra work" is how much later you reach your goal because of a purchase, counted at 2,080 working hours a year (40 hours × 52 weeks). Strong and weak markets come from 500 simulated market histories where each year's return swings around your expected return by about 15%, typical for a stock-heavy portfolio; they show the 1-in-10 best and worst outcomes. Figures ignore taxes, fees and inflation unless your return is entered after inflation. Not financial advice.</div>
       </div>
     </section>
@@ -921,6 +925,7 @@
         ". Strong market (1-in-10 good luck): " + fmt(band.hi[ti]) + (rh ? ", goal reached at age " + rh : "") + ". Based on 500 simulated markets with typical yearly ups and downs of about 15%.";
     } else bn.hidden = true;
     $("lgBand").style.display = band ? "" : "none";
+    if (window.__checkTableFits) window.__checkTableFits();
     $("tCaption").textContent = "Year-by-year growth from age " + (age + 1) + " to " + (age + shown.length) + ". Your target age is " + targetAge + ".";
     ctx = { band, payoffFrom: payoff ? showYears : null, chartSummary: (gap <= 0 ? "You reach your " + fmt(goal) + " goal at age " + (age + hitWith) + ", with " + fmt(final) + " by " + targetAge + "." : "You're " + fmt(gap) + " short of your " + fmt(goal) + " goal at " + targetAge + (hitWith != null ? " and reach it at age " + (age + hitWith) + "." : " and don't reach it by 100.")) + (spent > 0 ? " Purchases leave you " + fmt(baseFinal - final) + " less at " + targetAge + "." : "") + (payoff ? " " + $("chartNote").textContent : ""), rows: shown, base: baseShown, age, goal, years, targetAge, showGhost: spent > 0 };
     $("lgGhost").style.display = spent > 0 ? "" : "none";
@@ -1011,7 +1016,7 @@
     const tagOff = t => laneOff(t.lv) + (t.lv < R ? 16 : 0);
     const laneH = lanes ? 10 + R * REP_H + Math.max(0, lanes - R) * ROW_H : 0;
 
-    const barsH = Math.round(Math.min(340, Math.max(220, W * 0.38)));
+    const barsH = Math.round(Math.max(220, Math.min(420, W * 0.34, window.innerHeight * 0.45)));
     const m = { t: 14, r: m0.r, l: m0.l, b: 40 + laneH };
     const H = barsH + m.t + m.b;
     const ih = barsH;
@@ -1428,12 +1433,19 @@
   // ---------- table resize handle (scrolls the page while you drag past the edge) ----------
   {
     const tw = $("tableWrap"), grip = $("tableGrip"), KEY = "misery-math-table-h", MIN = 120;
-    try { const h = +localStorage.getItem(KEY); if (h >= MIN) tw.style.height = h + "px"; } catch (e) {}
+    // By default the box shows every row. Dragging sets a height; double-click (or Enter) goes back to every row.
+    const setH = h => { if (h == null) { tw.style.height = ""; tw.classList.remove("sized"); } else { tw.style.height = h + "px"; tw.classList.add("sized"); } };
+    try { const h = +localStorage.getItem(KEY); if (h >= MIN) setH(h); } catch (e) {}
     const saveH = () => { try { localStorage.setItem(KEY, String(Math.round(tw.offsetHeight))); } catch (e) {} };
+    const fitAll = () => { setH(null); try { localStorage.removeItem(KEY); } catch (e) {} announce("Table shows every row.", true); };
+    grip.addEventListener("dblclick", fitAll);
+    const checkFits = () => { const t = tw.querySelector("table"); tw.classList.toggle("fits", !!t && t.offsetWidth <= tw.clientWidth + 1); };
+    new ResizeObserver(checkFits).observe(tw);
+    window.__checkTableFits = checkFits;
     let rs = null;
     const apply = () => {
       const h = Math.max(MIN, rs.h0 + (rs.y + window.scrollY) - rs.py0);
-      tw.style.height = h + "px";
+      setH(h);
       return h;
     };
     const loop = () => {
@@ -1469,10 +1481,11 @@
     grip.addEventListener("pointercancel", stop);
     grip.addEventListener("lostpointercapture", stop);
     grip.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === "Home") { e.preventDefault(); fitAll(); return; }
       const d = e.key === "ArrowDown" ? 40 : e.key === "ArrowUp" ? -40 : 0;
       if (!d) return;
       e.preventDefault();
-      tw.style.height = Math.max(MIN, tw.offsetHeight + d) + "px"; saveH();
+      setH(Math.max(MIN, tw.offsetHeight + d)); saveH();
     });
   }
 
